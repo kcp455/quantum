@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Computing Quiz Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03070f;
+  --bg2: #070e1c;
+  --surface: #0b1628;
+  --surface2: #0f1e35;
+  --surface3: #152540;
+  --easy: #00e5a0;
+  --moderate: #7b8cff;
+  --hard: #ff5f7e;
+  --gold: #ffd166;
+  --text: #ddeeff;
+  --muted: #5a7a9a;
+  --border: #1a2e4a;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Outfit', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 40% at 15% 15%, rgba(0,229,160,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 85% 80%, rgba(123,140,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,95,126,0.03) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,160,0.025) 1px,transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;z-index:0;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── PAGES ── */
+.page{position:relative;z-index:1;min-height:100vh;}
+#home-page{}
+#quiz-page{display:none;}
+#review-page{display:none;}
+
+/* ══════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════ */
+.home-wrap{max-width:900px;margin:0 auto;padding:60px 20px;}
+
+.home-eyebrow{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:5px;
+  color:var(--easy);
+  text-transform:uppercase;
+  text-align:center;
+  margin-bottom:16px;
+  animation:fadeUp 0.6s ease both;
+}
+.home-title{
+  text-align:center;
+  font-size:clamp(32px,5vw,58px);
+  font-weight:800;
+  line-height:1.05;
+  animation:fadeUp 0.7s ease both;
+}
+.home-title .line1{
+  background:linear-gradient(135deg,#ddeeff 0%,var(--easy) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.home-title .line2{
+  background:linear-gradient(135deg,var(--moderate) 0%,var(--easy) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.home-sub{text-align:center;color:var(--muted);margin-top:14px;font-size:15px;animation:fadeUp 0.8s ease both;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* LEVEL CARDS */
+.level-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+  margin:50px 0 40px;
+}
+.level-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px 28px;
+  cursor:pointer;
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+  animation:fadeUp 0.9s ease both;
+}
+.level-card::before{
+  content:'';
+  position:absolute;
+  top:-100%;left:-100%;
+  width:300%;height:300%;
+  background:radial-gradient(circle at 30% 30%,var(--card-accent,#fff),transparent 50%);
+  opacity:0;
+  transition:opacity 0.4s;
+}
+.level-card:hover::before{opacity:0.05;}
+.level-card:hover{transform:translateY(-4px);border-color:var(--card-accent,var(--border));}
+.level-card.easy{--card-accent:var(--easy);}
+.level-card.moderate{--card-accent:var(--moderate);}
+.level-card.hard{--card-accent:var(--hard);}
+.level-card:hover.easy{box-shadow:0 8px 40px rgba(0,229,160,0.15);}
+.level-card:hover.moderate{box-shadow:0 8px 40px rgba(123,140,255,0.15);}
+.level-card:hover.hard{box-shadow:0 8px 40px rgba(255,95,126,0.15);}
+
+.card-icon{font-size:36px;margin-bottom:16px;}
+.card-level{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--card-accent,var(--muted));
+  margin-bottom:8px;
+}
+.card-title{font-size:22px;font-weight:700;margin-bottom:8px;}
+.card-desc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:20px;}
+.card-meta{
+  display:flex;gap:12px;flex-wrap:wrap;
+}
+.card-pill{
+  font-family:var(--mono);
+  font-size:10px;
+  padding:4px 10px;
+  border-radius:20px;
+  border:1px solid var(--card-accent,var(--border));
+  color:var(--card-accent,var(--muted));
+  opacity:0.8;
+}
+.card-btn{
+  display:block;
+  width:100%;
+  margin-top:20px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:var(--card-accent,var(--border));
+  color:var(--bg);
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:2px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.card-btn:hover{filter:brightness(1.1);}
+
+/* HISTORY TABLE */
+.history-section{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:28px;
+  animation:fadeUp 1s ease both;
+}
+.section-title{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.history-table{width:100%;border-collapse:collapse;}
+.history-table th{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+  text-transform:uppercase;
+  padding:8px 12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.history-table td{
+  font-size:13px;
+  padding:10px 12px;
+  border-bottom:1px solid rgba(26,46,74,0.5);
+  font-family:var(--mono);
+}
+.history-table tr:last-child td{border-bottom:none;}
+.badge-easy{color:var(--easy);}
+.badge-moderate{color:var(--moderate);}
+.badge-hard{color:var(--hard);}
+.no-history{text-align:center;color:var(--muted);font-size:13px;padding:24px;font-family:var(--mono);}
+
+/* ══════════════════════════════════════
+   QUIZ PAGE
+══════════════════════════════════════ */
+.sticky-bar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(3,7,15,0.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:10px 0;
+}
+.sticky-inner{
+  max-width:860px;margin:0 auto;padding:0 20px;
+  display:flex;align-items:center;gap:16px;
+}
+.timer-wrap{display:flex;align-items:center;gap:8px;}
+.timer-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;}
+#timer-display{
+  font-family:var(--mono);font-size:22px;font-weight:700;
+  color:var(--easy);transition:color 0.3s;min-width:70px;
+}
+#timer-display.warn{color:var(--gold);}
+#timer-display.danger{color:var(--hard);animation:blink 0.6s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.prog-wrap{flex:1;}
+.prog-meta{
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:5px;
+}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s;background:linear-gradient(90deg,var(--level-color,var(--easy)),var(--easy));}
+
+.btn-submit-bar{
+  background:linear-gradient(135deg,var(--level-color,var(--moderate)),var(--easy));
+  border:none;color:var(--bg);
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:10px 20px;border-radius:8px;cursor:pointer;
+  letter-spacing:1.5px;white-space:nowrap;transition:all 0.2s;
+}
+.btn-submit-bar:hover{transform:translateY(-1px);filter:brightness(1.1);}
+.btn-submit-bar:disabled{opacity:0.4;transform:none;cursor:default;}
+.btn-home-bar{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-family:var(--mono);font-size:10px;
+  padding:8px 14px;border-radius:8px;cursor:pointer;
+  letter-spacing:1px;transition:all 0.2s;white-space:nowrap;
+}
+.btn-home-bar:hover{border-color:var(--muted);color:var(--text);}
+
+.quiz-wrap{max-width:860px;margin:0 auto;padding:24px 20px;}
+
+/* SCORE BANNER */
+#score-banner{
+  display:none;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px;
+  margin-bottom:28px;
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.5s ease both;
+}
+#score-banner::after{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--level-color,var(--easy)),var(--easy),var(--level-color,var(--easy)));
+}
+.score-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:20px;
+}
+.score-stat .v{
+  font-family:var(--mono);
+  font-size:32px;font-weight:700;
+  color:var(--easy);
+  display:block;
+}
+.score-stat .v.fail{color:var(--hard);}
+.score-stat .v.pass{color:var(--easy);}
+.score-stat .v.med{color:var(--gold);}
+.score-stat .l{
+  font-size:11px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;
+  font-family:var(--mono);margin-top:4px;
+}
+.btn-view-ans{
+  margin-top:24px;
+  background:transparent;
+  border:1px solid var(--level-color,var(--easy));
+  color:var(--level-color,var(--easy));
+  font-family:var(--mono);font-size:12px;
+  padding:11px 28px;border-radius:10px;
+  cursor:pointer;letter-spacing:2px;transition:all 0.2s;
+}
+.btn-view-ans:hover{background:var(--level-color,var(--easy));color:var(--bg);}
+.btn-home-result{
+  margin-top:12px;margin-left:12px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:var(--mono);font-size:12px;
+  padding:11px 28px;border-radius:10px;
+  cursor:pointer;letter-spacing:2px;transition:all 0.2s;
+}
+.btn-home-result:hover{border-color:var(--text);color:var(--text);}
+
+/* SECTION DIVIDER */
+.sec-div{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:3px;color:var(--muted);
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;
+  margin:28px 0 16px;
+}
+.sec-div::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* QUESTION CARD */
+.q-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:26px;
+  margin-bottom:14px;
+  transition:border-color 0.2s;
+}
+.q-card.answered{border-color:rgba(123,140,255,0.3);}
+.q-card:hover{border-color:rgba(0,229,160,0.15);}
+.q-num{
+  font-family:var(--mono);font-size:10px;
+  color:var(--level-color,var(--moderate));
+  letter-spacing:2px;margin-bottom:10px;
+}
+.q-text{font-size:15px;line-height:1.65;margin-bottom:18px;color:var(--text);}
+.q-text code{
+  background:rgba(0,229,160,0.1);color:var(--easy);
+  padding:1px 7px;border-radius:4px;
+  font-family:var(--mono);font-size:13px;
+}
+
+/* ASCII FIGURE */
+.q-figure{
+  background:#020810;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px 20px;
+  margin-bottom:16px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:#4af;
+  white-space:pre;
+  line-height:1.5;
+  overflow-x:auto;
+}
+.q-figure .fig-caption{
+  color:var(--muted);font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  margin-top:8px;border-top:1px solid var(--border);
+  padding-top:8px;
+}
+
+/* OPTIONS */
+.options{display:flex;flex-direction:column;gap:9px;}
+.opt-label{
+  display:flex;align-items:flex-start;gap:13px;
+  padding:12px 16px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.18s;
+  font-size:14px;line-height:1.5;
+}
+.opt-label:hover{border-color:var(--level-color,var(--moderate));background:var(--surface3);}
+.opt-label input{display:none;}
+.opt-key{
+  font-family:var(--mono);font-size:10px;
+  color:var(--muted);background:var(--border);
+  padding:2px 7px;border-radius:4px;
+  flex-shrink:0;margin-top:2px;
+  transition:all 0.18s;
+}
+.opt-label.sel{border-color:var(--level-color,var(--moderate));background:rgba(123,140,255,0.12);}
+.opt-label.sel .opt-key{background:var(--level-color,var(--moderate));color:var(--bg);}
+
+/* ══════════════════════════════════════
+   REVIEW PAGE
+══════════════════════════════════════ */
+.review-wrap{max-width:860px;margin:0 auto;padding:24px 20px;}
+.review-top{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:28px;padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.btn-back{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-family:var(--mono);font-size:11px;
+  padding:9px 16px;border-radius:8px;cursor:pointer;
+  transition:all 0.2s;letter-spacing:1px;
+}
+.btn-back:hover{border-color:var(--easy);color:var(--easy);}
+.review-heading{font-size:20px;font-weight:700;}
+
+.rev-card{
+  background:var(--surface);
+  border-radius:16px;padding:26px;
+  margin-bottom:18px;
+  border-left:4px solid var(--border);
+  transition:border-color 0.2s;
+}
+.rev-card.c{border-left-color:var(--easy);}
+.rev-card.w{border-left-color:var(--hard);}
+.rev-card.u{border-left-color:var(--muted);}
+.rev-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.rbadge{
+  font-family:var(--mono);font-size:10px;
+  padding:3px 10px;border-radius:20px;letter-spacing:1px;
+  text-transform:uppercase;
+}
+.rbadge.c{background:rgba(0,229,160,0.12);color:var(--easy);}
+.rbadge.w{background:rgba(255,95,126,0.12);color:var(--hard);}
+.rbadge.u{background:rgba(90,122,154,0.12);color:var(--muted);}
+.rev-q{font-size:15px;margin-bottom:14px;line-height:1.6;}
+.rev-ans{font-size:12px;margin-bottom:5px;font-family:var(--mono);}
+.rev-ans .rl{color:var(--muted);}
+.rev-ans .rv{color:var(--text);}
+.rev-ans .rv.g{color:var(--easy);}
+.rev-ans .rv.r{color:var(--hard);}
+.rev-exp{
+  margin-top:14px;
+  padding:14px 18px;
+  background:rgba(0,229,160,0.04);
+  border:1px solid rgba(0,229,160,0.12);
+  border-radius:10px;
+  font-size:13px;line-height:1.7;color:#8bacc8;
+}
+.rev-exp strong{color:var(--easy);font-family:var(--mono);}
+.rev-figure{
+  background:#020810;
+  border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;
+  margin:10px 0;
+  font-family:var(--mono);font-size:11px;color:#4af;
+  white-space:pre;line-height:1.5;overflow-x:auto;
+}
+
+/* ══════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════ */
+@media(max-width:600px){
+  .level-grid{grid-template-columns:1fr;}
+  .score-grid{grid-template-columns:1fr 1fr;}
+  .sticky-inner{flex-wrap:wrap;}
+  .prog-wrap{order:3;width:100%;max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ HOME PAGE ════════════════════════ -->
+<div class="page" id="home-page">
+  <div class="home-wrap">
+    <div class="home-eyebrow">IBM Qiskit · Quantum Algorithms · Fundamentals</div>
+    <h1 class="home-title">
+      <div class="line1">Quantum Computing</div>
+      <div class="line2">Quiz Hub</div>
+    </h1>
+    <p class="home-sub">140 questions across 3 levels — Qubits, Gates, Algorithms, QFT, VQE, Qiskit &amp; more</p>
+
+    <div class="level-grid">
+      <div class="level-card easy" onclick="startQuiz('easy')">
+        <div class="card-icon">⚛️</div>
+        <div class="card-level">Level 01</div>
+        <div class="card-title">Easy</div>
+        <div class="card-desc">Core fundamentals — qubits, superposition, basic gates, Qiskit syntax, and introductory concepts.</div>
+        <div class="card-meta">
+          <span class="card-pill">67 Questions</span>
+          <span class="card-pill">70 Minutes</span>
+          <span class="card-pill">Beginner</span>
+        </div>
+        <button class="card-btn">START →</button>
+      </div>
+      <div class="level-card moderate" onclick="startQuiz('moderate')">
+        <div class="card-icon">🔬</div>
+        <div class="card-level">Level 02</div>
+        <div class="card-title">Moderate</div>
+        <div class="card-desc">Quantum algorithms, entanglement, QFT, variational methods, and intermediate Qiskit workflows.</div>
+        <div class="card-meta">
+          <span class="card-pill">38 Questions</span>
+          <span class="card-pill">38 Minutes</span>
+          <span class="card-pill">Intermediate</span>
+        </div>
+        <button class="card-btn">START →</button>
+      </div>
+      <div class="level-card hard" onclick="startQuiz('hard')">
+        <div class="card-icon">🧬</div>
+        <div class="card-level">Level 03</div>
+        <div class="card-title">Hard</div>
+        <div class="card-desc">Advanced algorithms, error correction, complexity theory, NISQ, and deep Qiskit internals.</div>
+        <div class="card-meta">
+          <span class="card-pill">48 Questions</span>
+          <span class="card-pill">55 Minutes</span>
+          <span class="card-pill">Advanced</span>
+        </div>
+        <button class="card-btn">START →</button>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="section-title">Attempt History</div>
+      <div id="history-container">
+        <div class="no-history">No attempts yet. Start a quiz to track your progress!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ QUIZ PAGE ════════════════════════ -->
+<div class="page" id="quiz-page">
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="timer-wrap">
+        <span class="timer-label">TIME</span>
+        <span id="timer-display">--:--</span>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-meta">
+          <span id="prog-label">0 / 0 answered</span>
+          <span id="level-badge"></span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <button class="btn-home-bar" onclick="goHome()">⌂ HOME</button>
+      <button class="btn-submit-bar" id="btn-submit" onclick="submitQuiz()">SUBMIT</button>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div id="score-banner">
+      <div class="score-grid" id="score-grid"></div>
+      <div style="margin-top:8px;">
+        <button class="btn-view-ans" onclick="showReview()">VIEW ANSWERS &amp; EXPLANATIONS →</button>
+        <button class="btn-home-result" onclick="goHome()">⌂ HOME</button>
+      </div>
+    </div>
+    <div id="questions-container"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════ REVIEW PAGE ════════════════════════ -->
+<div class="page" id="review-page">
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <button class="btn-home-bar" onclick="hideReview()">← BACK TO RESULTS</button>
+      <div style="flex:1;font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:2px;">ANSWER KEY &amp; EXPLANATIONS</div>
+    </div>
+  </div>
+  <div class="review-wrap" id="review-content"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// QUESTION BANKS
+// ════════════════════════════════════════════════════════════
+
+const EASY = [
+  // ── Qubits & States ──
+  {s:"Qubits & States",q:"What is a qubit?",
+   fig:`  Classical Bit:  0 or 1  (definite)
+  Quantum Qubit:  α|0⟩ + β|1⟩  (superposition)
+  where |α|² + |β|² = 1`,
+   opts:["A classical binary digit","The basic unit of quantum information that can be 0, 1, or both","A type of transistor","A quantum resistor"],ans:1,
+   exp:"A qubit (quantum bit) is the basic unit of quantum information. Unlike a classical bit which is either 0 or 1, a qubit can exist in superposition: α|0⟩ + β|1⟩, where α and β are complex amplitudes with |α|²+|β|²=1."},
+
+  {s:"Qubits & States",q:"What is the vector representation of |0⟩?",
+   fig:`  |0⟩ = [1]    |1⟩ = [0]
+         [0]           [1]`,
+   opts:["[0, 1]ᵀ","[1, 0]ᵀ","[1, 1]ᵀ","[0, 0]ᵀ"],ans:1,
+   exp:"|0⟩ is represented as the column vector [1, 0]ᵀ and |1⟩ as [0, 1]ᵀ. These are the standard computational basis states, also called the Z-basis states."},
+
+  {s:"Qubits & States",q:"After measuring a qubit in superposition, what happens to its state?",
+   opts:["It stays in superposition","It collapses to a definite classical state (0 or 1)","It doubles","It disappears"],ans:1,
+   exp:"Measurement causes wavefunction collapse. The qubit probabilistically collapses to |0⟩ or |1⟩ with probabilities |α|² and |β|² respectively. After measurement, the superposition is destroyed."},
+
+  {s:"Qubits & States",q:"What does the normalization condition |α|² + |β|² = 1 mean for a qubit state α|0⟩ + β|1⟩?",
+   opts:["α and β must be real numbers","Total probability of all outcomes equals 1","The qubit has unit energy","α equals β"],ans:1,
+   exp:"The normalization condition ensures that probabilities sum to 1. |α|² is the probability of measuring |0⟩ and |β|² is the probability of measuring |1⟩. They must sum to 1."},
+
+  {s:"Qubits & States",q:"In Qiskit, how do you create a QuantumCircuit with 3 qubits?",
+   fig:`  from qiskit import QuantumCircuit
+  qc = QuantumCircuit(3)`,
+   opts:["QuantumCircuit(3)","QuantumCircuit.new(3)","Qubit(3)","Circuit(qubits=3)"],ans:0,
+   exp:"QuantumCircuit(n) creates a circuit with n qubits and no classical bits. QuantumCircuit(n, m) adds m classical bits. This is the standard Qiskit constructor."},
+
+  // ── Superposition ──
+  {s:"Superposition",q:"What is quantum superposition?",
+   opts:["Two qubits in the same state","A qubit existing in multiple states simultaneously until measured","A quantum error","A type of entanglement"],ans:1,
+   exp:"Superposition is the ability of a quantum system to exist in multiple states at once. A qubit in superposition has some probability of being measured as 0 and some probability of being measured as 1."},
+
+  {s:"Superposition",q:"The state |+⟩ = (|0⟩ + |1⟩)/√2 has what probability of measuring 0?",
+   fig:`  |+⟩ = (|0⟩ + |1⟩)/√2
+  P(0) = |1/√2|² = 1/2 = 50%
+  P(1) = |1/√2|² = 1/2 = 50%`,
+   opts:["0%","25%","50%","100%"],ans:2,
+   exp:"In |+⟩ = (|0⟩+|1⟩)/√2, the amplitude of |0⟩ is 1/√2. Probability = |amplitude|² = (1/√2)² = 1/2 = 50%. Both outcomes are equally likely."},
+
+  {s:"Superposition",q:"Which gate creates superposition from |0⟩?",
+   opts:["X gate","Z gate","Hadamard (H) gate","CNOT gate"],ans:2,
+   exp:"The Hadamard gate creates an equal superposition: H|0⟩ = (|0⟩+|1⟩)/√2. It is the most common way to initialize a qubit into superposition at the start of a quantum circuit."},
+
+  {s:"Superposition",q:"What is the state |−⟩?",
+   opts:["(|0⟩ + |1⟩)/√2","(|0⟩ − |1⟩)/√2","−|0⟩","i|1⟩"],ans:1,
+   exp:"|−⟩ = (|0⟩−|1⟩)/√2 = H|1⟩. It is the −1 eigenstate of the Pauli-X gate. Together, |+⟩ and |−⟩ form the X-basis (Hadamard basis)."},
+
+  {s:"Superposition",q:"In Qiskit, which method applies a Hadamard gate to qubit 0?",
+   fig:`  qc = QuantumCircuit(1)
+  qc.h(0)   # Applies H to qubit 0`,
+   opts:["qc.superpose(0)","qc.h(0)","qc.hadamard(0)","qc.H(0)"],ans:1,
+   exp:"In Qiskit, qc.h(qubit_index) applies the Hadamard gate. Method names in Qiskit follow the lowercase gate symbol convention: h, x, y, z, cx, etc."},
+
+  // ── Basic Gates ──
+  {s:"Basic Gates",q:"What does the Pauli-X gate do?",
+   fig:`  X = [[0, 1],    X|0⟩ = |1⟩
+         [1, 0]]    X|1⟩ = |0⟩
+  
+  Like a classical NOT gate`,
+   opts:["Creates superposition","Adds a phase","Flips |0⟩ to |1⟩ and vice versa","Applies a rotation"],ans:2,
+   exp:"The X gate (Pauli-X) is the quantum NOT gate. It flips the qubit: X|0⟩=|1⟩ and X|1⟩=|0⟩. Its matrix is [[0,1],[1,0]], swapping the amplitude components."},
+
+  {s:"Basic Gates",q:"What does the Pauli-Z gate do to |1⟩?",
+   fig:`  Z = [[1,  0],    Z|0⟩ =  |0⟩
+         [0, -1]]    Z|1⟩ = −|1⟩
+  
+  Phase flip gate`,
+   opts:["|0⟩","−|0⟩","−|1⟩","|1⟩ (unchanged)"],ans:2,
+   exp:"Z|1⟩ = −|1⟩. The Z gate leaves |0⟩ unchanged but adds a π phase to |1⟩. It is a phase flip gate and is one of the three Pauli operators."},
+
+  {s:"Basic Gates",q:"All quantum gates must be:",
+   opts:["Classical","Unitary (reversible)","Irreversible","Non-linear"],ans:1,
+   exp:"All quantum gates must be unitary: U†U = I. This ensures reversibility and conservation of probability (unitarity preserves the norm of the quantum state)."},
+
+  {s:"Basic Gates",q:"What is the matrix of the Hadamard gate H?",
+   opts:["[[1,0],[0,1]]","[[0,1],[1,0]]","[[1,1],[1,-1]]/√2","[[1,i],[i,1]]"],ans:2,
+   exp:"H = (1/√2)[[1,1],[1,−1]]. It maps |0⟩ to |+⟩ and |1⟩ to |−⟩. The 1/√2 factor ensures unitarity (H†H = I)."},
+
+  {s:"Basic Gates",q:"In Qiskit, qc.x(2) applies which gate to which qubit?",
+   opts:["X gate to qubit 2","X gate to qubit 3","Z gate to qubit 2","H gate to qubit 2"],ans:0,
+   exp:"qc.x(2) applies the Pauli-X (NOT) gate to qubit index 2 (the 3rd qubit, since indexing starts at 0). Qiskit uses 0-based qubit indexing."},
+
+  {s:"Basic Gates",q:"What does the T gate do?",
+   fig:`  T = [[1, 0     ],    T|0⟩ = |0⟩
+         [0, e^(iπ/4)]]  T|1⟩ = e^(iπ/4)|1⟩
+  
+  π/8 gate (quarter of Z rotation)`,
+   opts:["Flips the qubit","Applies a π/4 phase to |1⟩","Creates superposition","Swaps two qubits"],ans:1,
+   exp:"The T gate (π/8 gate) applies a phase of e^(iπ/4) to |1⟩: T|1⟩ = e^(iπ/4)|1⟩. It's the square root of S gate and fourth root of Z gate. Important for universal quantum computing."},
+
+  {s:"Basic Gates",q:"What is the S gate equivalent to?",
+   opts:["√X","√Z","√H","√T"],ans:1,
+   exp:"S = Z^(1/2). The S gate applies a phase of i = e^(iπ/2) to |1⟩. It's also called the phase gate P(π/2). S² = Z."},
+
+  {s:"Basic Gates",q:"In Qiskit, how do you apply a Z gate to qubit 1?",
+   opts:["qc.phase(1)","qc.z(1)","qc.Z(1)","qc.pauli_z(1)"],ans:1,
+   exp:"qc.z(1) applies the Pauli-Z gate to qubit 1. All single-qubit gates in Qiskit follow this pattern: qc.gate_name(qubit_index)."},
+
+  // ── Two-Qubit Gates ──
+  {s:"Two-Qubit Gates",q:"What does a CNOT gate do?",
+   fig:`  Control ─●─    |00⟩ → |00⟩
+  Target  ─⊕─    |01⟩ → |01⟩
+                  |10⟩ → |11⟩
+                  |11⟩ → |10⟩`,
+   opts:["Copies a qubit","Flips the target only when the control is |1⟩","Flips both qubits always","Measures both qubits"],ans:1,
+   exp:"CNOT (Controlled-NOT): flips the target qubit if and only if the control qubit is |1⟩. Truth table: |00⟩→|00⟩, |01⟩→|01⟩, |10⟩→|11⟩, |11⟩→|10⟩."},
+
+  {s:"Two-Qubit Gates",q:"In Qiskit, CNOT with control=qubit 0, target=qubit 1 is written as:",
+   fig:`  qc.cx(0, 1)  # cx(control, target)`,
+   opts:["qc.cx(1, 0)","qc.cx(0, 1)","qc.cnot(0)","qc.cz(0, 1)"],ans:1,
+   exp:"qc.cx(control, target) applies a CNOT gate. The first argument is the control qubit and the second is the target qubit. Note the argument order carefully."},
+
+  {s:"Two-Qubit Gates",q:"What does a CZ (Controlled-Z) gate do?",
+   opts:["Flips target when control is |1⟩","Applies Z phase to target when control is |1⟩","Creates Bell state","Applies Z to both qubits"],ans:1,
+   exp:"CZ applies a Z gate (phase flip) to the target qubit only when the control is |1⟩. CZ|11⟩ = −|11⟩, all other states unchanged. It is symmetric: control and target are interchangeable."},
+
+  {s:"Two-Qubit Gates",q:"How many classical bits do you need to store the outcome of measuring 3 qubits?",
+   opts:["1","2","3","8"],ans:2,
+   exp:"Each qubit measurement yields one classical bit (0 or 1). Measuring n qubits requires n classical bits to store the n measurement outcomes."},
+
+  // ── Measurement ──
+  {s:"Measurement",q:"In Qiskit, how do you measure qubit 0 into classical bit 0?",
+   fig:`  qc.measure(0, 0)  # (qubit, cbit)`,
+   opts:["qc.measure(0)","qc.measure(0, 0)","qc.read(0, 0)","qc.observe(0, 0)"],ans:1,
+   exp:"qc.measure(qubit, cbit) maps qubit to classical bit. qc.measure_all() measures all qubits at once. The first arg is qubit index, second is classical bit index."},
+
+  {s:"Measurement",q:"What does qc.measure_all() do in Qiskit?",
+   opts:["Measures only qubit 0","Adds a barrier then measures all qubits to all classical bits","Runs the circuit","Collapses to |0...0⟩"],ans:1,
+   exp:"measure_all() adds a barrier gate and then measurement gates connecting every qubit to its corresponding classical bit. It automatically adds classical bits if the circuit doesn't have them."},
+
+  {s:"Measurement",q:"What is the 'shot' parameter when running a Qiskit circuit?",
+   opts:["Circuit depth","Number of times the circuit is run/measured","Gate count","Qubit frequency"],ans:1,
+   exp:"Shots = number of times the circuit is executed and measured. More shots gives more accurate probability estimates. Default is often 1024. Result.get_counts() returns the frequency of each outcome."},
+
+  {s:"Measurement",q:"In Qiskit, which method gets the measurement counts after running a circuit?",
+   opts:["result.get_results()","result.get_counts()","result.frequencies()","result.measure()"],ans:1,
+   exp:"result.get_counts() returns a dictionary mapping bitstrings to their frequency counts, e.g., {'0': 512, '1': 512} for an equal superposition measured 1024 times."},
+
+  // ── Entanglement ──
+  {s:"Entanglement",q:"What is quantum entanglement?",
+   opts:["Two qubits in the same location","A correlation between qubits where measuring one instantly affects the other","A type of quantum gate","Quantum error correction"],ans:1,
+   exp:"Entanglement is a quantum correlation between qubits. When qubits are entangled, measuring one instantly determines the state of the other, regardless of distance. Einstein called it 'spooky action at a distance.'"},
+
+  {s:"Entanglement",q:"Which circuit creates a Bell state?",
+   fig:`  |0⟩ ─H─●─    →  (|00⟩ + |11⟩)/√2
+  |0⟩ ───⊕─`,
+   opts:["Apply X to both qubits","Apply H to qubit 0, then CNOT(0→1)","Apply CNOT then H","Apply H to both qubits"],ans:1,
+   exp:"Bell state creation: (1) Apply H to qubit 0 → (|0⟩+|1⟩)/√2 ⊗ |0⟩, (2) Apply CNOT(0→1) → (|00⟩+|11⟩)/√2. This creates the maximally entangled Bell state |Φ+⟩."},
+
+  {s:"Entanglement",q:"How many Bell states exist for two qubits?",
+   opts:["1","2","4","8"],ans:2,
+   exp:"There are 4 Bell states: |Φ+⟩=(|00⟩+|11⟩)/√2, |Φ-⟩=(|00⟩-|11⟩)/√2, |Ψ+⟩=(|01⟩+|10⟩)/√2, |Ψ-⟩=(|01⟩-|10⟩)/√2. They form a complete orthonormal basis."},
+
+  {s:"Entanglement",q:"When we measure one qubit of a Bell state |Φ+⟩=(|00⟩+|11⟩)/√2, the other qubit:",
+   opts:["Remains in superposition","Instantly takes the same value","Instantly takes the opposite value","Is unchanged"],ans:1,
+   exp:"In |Φ+⟩, the qubits are correlated: if you measure qubit 0 as 0, qubit 1 is also 0; if 1, qubit 1 is also 1. This correlation exists regardless of spatial separation."},
+
+  // ── Qiskit Basics ──
+  {s:"Qiskit Basics",q:"What does the following Qiskit code create?\n    qc = QuantumCircuit(2, 2)",
+   opts:["2 qubits, no classical bits","2 qubits and 2 classical bits","4 qubits","2 classical circuits"],ans:1,
+   exp:"QuantumCircuit(n_qubits, n_classical_bits) creates a circuit with both quantum and classical registers. Here: 2 qubits (indices 0,1) and 2 classical bits (indices 0,1) for measurement storage."},
+
+  {s:"Qiskit Basics",q:"How do you visualize a Qiskit circuit diagram?",
+   opts:["qc.show()","qc.draw()","qc.display()","qc.plot()"],ans:1,
+   exp:"qc.draw() renders the circuit diagram. By default it returns a text diagram. Use qc.draw('mpl') for a matplotlib figure or qc.draw('latex') for LaTeX output."},
+
+  {s:"Qiskit Basics",q:"Which Qiskit simulator runs circuits without noise?",
+   opts:["FakeNairobi","AerSimulator","BasicAer","IBMQ"],ans:1,
+   exp:"AerSimulator (from qiskit_aer) is Qiskit's high-performance simulator. By default it simulates ideal (noiseless) circuits. It supports multiple simulation methods: statevector, stabilizer, MPS, etc."},
+
+  {s:"Qiskit Basics",q:"What is the correct import for QuantumCircuit in Qiskit?",
+   opts:["from qiskit.circuit import QC","from qiskit import QuantumCircuit","import qiskit.QuantumCircuit","from qiskit.core import Circuit"],ans:1,
+   exp:"The standard import is: from qiskit import QuantumCircuit. This is the main class for building quantum circuits in Qiskit."},
+
+  {s:"Qiskit Basics",q:"What does qc.barrier() do in Qiskit?",
+   opts:["Blocks qubit operations","Adds a visual/logical separator between circuit sections","Resets all qubits","Measures all qubits"],ans:1,
+   exp:"qc.barrier() adds a barrier instruction that visually and logically separates circuit sections. It also prevents certain compiler optimizations from reordering gates across the barrier."},
+
+  {s:"Qiskit Basics",q:"How do you reset a qubit to |0⟩ in Qiskit?",
+   opts:["qc.zero(0)","qc.reset(0)","qc.init(0)","qc.clear(0)"],ans:1,
+   exp:"qc.reset(qubit) resets a qubit to the |0⟩ state unconditionally. This is useful for recycling qubits mid-circuit. It is not a unitary operation."},
+
+  // ── Pauli Matrices ──
+  {s:"Pauli Matrices",q:"Which Pauli matrix represents a bit flip?",
+   fig:`  X = [[0,1],[1,0]]  ← Bit flip
+  Y = [[0,-i],[i,0]] ← Bit+Phase
+  Z = [[1,0],[0,-1]] ← Phase flip`,
+   opts:["Pauli-Y","Pauli-X","Pauli-Z","Identity I"],ans:1,
+   exp:"Pauli-X flips |0⟩↔|1⟩ (bit flip). Pauli-Z flips the phase of |1⟩ (phase flip). Pauli-Y does both. All Pauli gates are Hermitian and unitary: P† = P, P² = I."},
+
+  {s:"Pauli Matrices",q:"What is the property σᵢ² = I for Pauli matrices called?",
+   opts:["Unitarity","Hermiticity","Self-inverse (involution)","Commutativity"],ans:2,
+   exp:"Pauli matrices are self-inverse (involutions): X²=Y²=Z²=I. This means applying the same Pauli gate twice returns the qubit to its original state. They are also both Hermitian (P†=P) and unitary (PP†=I)."},
+
+  {s:"Pauli Matrices",q:"What is the commutator [X, Z] = XZ − ZX?",
+   opts:["0 (they commute)","2iY","−2iY","2I"],ans:2,
+   exp:"[X,Z] = XZ−ZX = −2iY. Pauli matrices anti-commute: {X,Z} = XZ+ZX = 0. The commutation relations are: [X,Y]=2iZ, [Y,Z]=2iX, [Z,X]=2iY (cyclic)."},
+
+  // ── Bloch Sphere ──
+  {s:"Bloch Sphere",q:"On the Bloch sphere, where is |0⟩?",
+   fig:`        |0⟩ (North Pole)
+          ↑ Z
+          |
+  −X ─────┼───── +X
+          |
+          ↓
+        |1⟩ (South Pole)`,
+   opts:["South Pole","Equator (+X)","North Pole (+Z)","Center"],ans:2,
+   exp:"|0⟩ is at the North Pole of the Bloch sphere (+Z axis). |1⟩ is at the South Pole (−Z axis). The Bloch sphere provides a 3D geometric representation of any single-qubit pure state."},
+
+  {s:"Bloch Sphere",q:"Where is |+⟩ = (|0⟩+|1⟩)/√2 on the Bloch sphere?",
+   opts:["North Pole","South Pole","+X axis","+Y axis"],ans:2,
+   exp:"|+⟩ lies on the +X axis of the Bloch sphere. |−⟩ is on the −X axis. |i⟩=(|0⟩+i|1⟩)/√2 is on +Y, |−i⟩ on −Y. The H gate rotates between Z and X axes."},
+
+  {s:"Bloch Sphere",q:"What rotation does the X gate correspond to on the Bloch sphere?",
+   opts:["90° rotation about Z axis","180° rotation about X axis","90° rotation about Y axis","180° rotation about Z axis"],ans:1,
+   exp:"X corresponds to a 180° (π) rotation about the X axis of the Bloch sphere. Similarly, Y is a π rotation about Y, and Z is a π rotation about Z."},
+
+  // ── Quantum Circuit Concepts ──
+  {s:"Circuit Concepts",q:"What is the 'depth' of a quantum circuit?",
+   fig:`  Layer1  Layer2  Layer3
+  ─H─┬─────┬──H─  depth = 3
+     └─CX──┘`,
+   opts:["Total number of gates","Number of qubits","Length of the critical path (longest sequential gate sequence)","Number of measurements"],ans:2,
+   exp:"Circuit depth is the number of layers (time steps) when gates are maximally parallelized. It equals the length of the longest path from input to output. Depth determines minimum execution time."},
+
+  {s:"Circuit Concepts",q:"What does qc.inverse() return?",
+   opts:["The conjugate circuit","The circuit with all gates reversed and conjugated (the inverse/adjoint circuit)","A copy of the circuit","The circuit with all qubits flipped"],ans:1,
+   exp:"qc.inverse() returns the adjoint (Hermitian conjugate) of the circuit — all gates are conjugated and the order is reversed. This uncomputes the circuit and is useful in many quantum algorithms."},
+
+  {s:"Circuit Concepts",q:"What is the T-count of a circuit?",
+   opts:["Total time","Number of T gates used","Number of qubits","Circuit depth"],ans:1,
+   exp:"T-count is the number of T gates (and T† gates) in a circuit. T gates are the most expensive to implement fault-tolerantly, so minimizing T-count is a key optimization goal."},
+
+  // ── No-Cloning & Fundamentals ──
+  {s:"Quantum Fundamentals",q:"The no-cloning theorem states:",
+   opts:["Qubits can't be measured","An arbitrary unknown quantum state cannot be perfectly copied","Quantum gates must be reversible","Entanglement is impossible to create"],ans:1,
+   exp:"No-cloning theorem (Wootters & Zurek, 1982): it is impossible to create an exact copy of an arbitrary unknown quantum state. This is fundamental to quantum cryptography and prevents eavesdropping in QKD."},
+
+  {s:"Quantum Fundamentals",q:"What does the Dirac (bra-ket) notation |ψ⟩ represent?",
+   opts:["A matrix","A quantum state vector (ket)","A probability","A measurement operator"],ans:1,
+   exp:"|ψ⟩ is a 'ket' — a column vector representing a quantum state. ⟨ψ| is the corresponding 'bra' (row vector, conjugate transpose). ⟨φ|ψ⟩ is the inner product (overlap) between two states."},
+
+  {s:"Quantum Fundamentals",q:"What is the inner product ⟨0|1⟩?",
+   opts:["1","0","i","−1"],ans:1,
+   exp:"⟨0|1⟩ = [1,0]·[0,1]ᵀ = 0. The basis states |0⟩ and |1⟩ are orthonormal: ⟨0|0⟩=1, ⟨1|1⟩=1, ⟨0|1⟩=0. Orthogonality means they are perfectly distinguishable."},
+
+  {s:"Quantum Fundamentals",q:"What is quantum interference?",
+   opts:["Two qubits canceling each other","Amplitudes adding constructively or destructively to increase/decrease probabilities of outcomes","A measurement error","Noise in quantum computers"],ans:1,
+   exp:"Quantum interference occurs when probability amplitudes add or cancel. Constructive interference increases the probability of a desired outcome; destructive interference reduces unwanted outcomes. This is the core mechanism in quantum algorithms."},
+
+  {s:"Quantum Fundamentals",q:"How many parameters describe a general single-qubit state (up to global phase)?",
+   fig:`  |ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩
+  Two parameters: θ (polar) and φ (azimuthal)`,
+   opts:["1","2","3","4"],ans:1,
+   exp:"A single-qubit pure state requires 2 real parameters (up to global phase): θ ∈ [0,π] and φ ∈ [0,2π). These are the polar and azimuthal angles on the Bloch sphere."},
+
+  // ── Qiskit Simulation ──
+  {s:"Qiskit Simulation",q:"How do you run a circuit on AerSimulator in Qiskit?",
+   fig:`  from qiskit_aer import AerSimulator
+  sim = AerSimulator()
+  job = sim.run(qc, shots=1024)
+  result = job.result()`,
+   opts:["sim.execute(qc)","sim.run(qc)","qc.run(sim)","execute(qc, sim)"],ans:1,
+   exp:"In modern Qiskit (1.x), use backend.run(circuit, shots=n). Older code used execute(circuit, backend). The result object gives access to counts, statevectors, etc."},
+
+  {s:"Qiskit Simulation",q:"What does Statevector.from_instruction(qc) return?",
+   opts:["A circuit diagram","The probability distribution","The full quantum state vector of the circuit","The measurement counts"],ans:2,
+   exp:"Statevector.from_instruction(qc) simulates the circuit and returns the full 2^n complex amplitude state vector. Useful for debugging, but only practical for small circuits (n < ~30 qubits)."},
+
+  {s:"Qiskit Simulation",q:"What is the default number of shots in Qiskit's AerSimulator.run()?",
+   opts:["100","512","1024","4096"],ans:2,
+   exp:"The default is 1024 shots. More shots → better statistical estimates. For exact probability distributions use the statevector method instead of sampling."},
+
+  // ── Quantum Hardware ──
+  {s:"Quantum Hardware",q:"What is decoherence in quantum computing?",
+   opts:["A gate optimization technique","The loss of quantum properties (superposition/entanglement) due to environment interaction","The process of measuring qubits","A type of quantum error correction"],ans:1,
+   exp:"Decoherence is the process by which a qubit loses its quantum properties (superposition, entanglement) by interacting with its environment. It is the primary challenge for building large-scale quantum computers."},
+
+  {s:"Quantum Hardware",q:"What does T1 time measure in a quantum processor?",
+   opts:["Gate execution time","Energy relaxation time (how long a qubit stays in |1⟩ before decaying to |0⟩)","Phase coherence time","Measurement time"],ans:1,
+   exp:"T1 (longitudinal/energy relaxation time): how long a qubit in |1⟩ takes to decay to |0⟩ due to energy loss. T2 (transverse/dephasing time): how long phase coherence is maintained. Both limit circuit depth."},
+
+  {s:"Quantum Hardware",q:"IBM quantum computers use which type of qubit?",
+   opts:["Trapped ions","Photonic qubits","Superconducting transmon qubits","Silicon spin qubits"],ans:2,
+   exp:"IBM uses superconducting transmon qubits, which operate at ~15 millikelvin (near absolute zero). They are controlled via microwave pulses. Other platforms include trapped ions (IonQ), photons (PsiQuantum), and silicon spins."},
+
+  {s:"Quantum Hardware",q:"What is quantum volume (QV)?",
+   opts:["The physical size of a quantum chip","A metric capturing the largest random circuit a device can reliably execute (combines qubits, gates, connectivity, and noise)","The number of shots in an experiment","The operating temperature"],ans:1,
+   exp:"Quantum Volume (IBM) is a single-number benchmark: QV = 2^n where n is the largest equal-width-depth random circuit the device can execute with >2/3 success probability. It captures qubit count, connectivity, gate errors, and crosstalk together."},
+
+  // ── Extra Easy ──
+  {s:"Qubits & States",q:"What is a qubit register of n qubits described by?",
+   fig:`  n qubits → 2^n complex amplitudes
+  n=1: 2 amplitudes (|0⟩, |1⟩)
+  n=3: 8 amplitudes (|000⟩...|111⟩)`,
+   opts:["n amplitudes","n² amplitudes","2^n complex amplitudes","n+1 amplitudes"],ans:2,
+   exp:"An n-qubit register requires 2^n complex amplitudes to fully describe. This exponential growth is why quantum computers can represent exponentially large spaces, but also why classical simulation becomes hard for large n."},
+
+  {s:"Basic Gates",q:"What is the Y gate's action on |0⟩?",
+   fig:`  Y = [[0, -i],    Y|0⟩ = i|1⟩
+         [i,  0]]    Y|1⟩ = -i|0⟩`,
+   opts:["|1⟩","-i|1⟩","i|1⟩","|0⟩"],ans:2,
+   exp:"Y|0⟩ = i|1⟩ and Y|1⟩ = −i|0⟩. The Y gate combines a bit flip and phase flip: Y = iXZ. It's the only Pauli gate that changes both the bit and the phase simultaneously."},
+
+  {s:"Qiskit Basics",q:"What does qc.compose(other) do in Qiskit?",
+   opts:["Runs the circuit","Composes (appends) another circuit onto the current circuit","Measures all qubits","Creates a copy"],ans:1,
+   exp:"qc.compose(other_circuit) appends another QuantumCircuit to the current one (in-place or returning new). Useful for building modular circuits from sub-circuits."},
+
+  {s:"Quantum Fundamentals",q:"What is the computational basis for n qubits?",
+   fig:`  n=2: { |00⟩, |01⟩, |10⟩, |11⟩ }
+  2^n states form an orthonormal basis`,
+   opts:["Only |0...0⟩ and |1...1⟩","All 2^n bitstring states |x₁x₂...xₙ⟩","Only superposition states","Bell states"],ans:1,
+   exp:"The computational (Z) basis consists of all 2^n states |x₁x₂...xₙ⟩ where each xᵢ ∈ {0,1}. They form an orthonormal basis for the n-qubit Hilbert space. Measurements are usually performed in this basis."},
+
+  {s:"Measurement",q:"What is the Born rule in quantum mechanics?",
+   fig:`  P(outcome i) = |⟨eᵢ|ψ⟩|² = |αᵢ|²
+  
+  Probability = squared magnitude of amplitude`,
+   opts:["Measurement always gives 0","Probability of outcome = squared modulus of the corresponding amplitude","All outcomes are equally likely","Measurement is deterministic"],ans:1,
+   exp:"The Born rule: the probability of measuring outcome i is P(i)=|⟨eᵢ|ψ⟩|², the squared modulus of the inner product. For |ψ⟩=α|0⟩+β|1⟩: P(0)=|α|², P(1)=|β|². This is a postulate of quantum mechanics."},
+
+  {s:"Two-Qubit Gates",q:"How is the SWAP gate decomposed into CNOT gates?",
+   fig:`  SWAP = CX(a,b) · CX(b,a) · CX(a,b)
+  
+  Three CNOT gates needed`,
+   opts:["1 CNOT","2 CNOTs","3 CNOTs","4 CNOTs"],ans:2,
+   exp:"SWAP requires exactly 3 CNOT gates: SWAP = CNOT(a,b) · CNOT(b,a) · CNOT(a,b). This is the minimal decomposition. SWAP gates are expensive in terms of CNOT count."},
+
+  {s:"Qiskit Basics",q:"In Qiskit, how do you initialize a qubit to state |1⟩?",
+   opts:["qc.one(0)","qc.x(0)","qc.initialize('1',0)","qc.set(0,1)"],ans:1,
+   exp:"Apply X (NOT) gate to |0⟩: qc.x(0) flips |0⟩ to |1⟩. Alternatively use qc.initialize([0,1], 0) for arbitrary state initialization, but X gate is the simplest for |1⟩."},
+
+  {s:"Quantum Fundamentals",q:"What is a tensor product in the context of multi-qubit states?",
+   fig:`  |01⟩ = |0⟩ ⊗ |1⟩ = [1,0]ᵀ ⊗ [0,1]ᵀ = [0,1,0,0]ᵀ`,
+   opts:["Matrix multiplication of two gates","The combined state of two independent quantum systems, written |ψ⟩⊗|φ⟩","A type of quantum gate","Addition of two state vectors"],ans:1,
+   exp:"The tensor product combines quantum systems: |ψ⟩⊗|φ⟩ represents two independent qubits. |01⟩=[0,1,0,0]ᵀ (4-dimensional). The Hilbert space grows as ℂ^(2^n) for n qubits."},
+
+  {s:"Quantum Fundamentals",q:"Which of the following is a valid qubit state?",
+   opts:["2|0⟩ + 3|1⟩","0.6|0⟩ + 0.8|1⟩","(1+i)|0⟩ + 2|1⟩","0.5|0⟩ + 0.4|1⟩"],ans:1,
+   exp:"0.6|0⟩+0.8|1⟩ is valid: |0.6|²+|0.8|²=0.36+0.64=1. ✓ Check: 2|0⟩+3|1⟩ gives 4+9=13≠1. 0.5|0⟩+0.4|1⟩ gives 0.25+0.16=0.41≠1. (1+i)|0⟩+2|1⟩ gives 2+4=6≠1."},
+
+  {s:"Qiskit Simulation",q:"What does Qiskit's plot_histogram() function do?",
+   opts:["Draws the circuit","Plots the measurement outcome frequency distribution as a bar chart","Shows the Bloch sphere","Displays gate times"],ans:1,
+   exp:"from qiskit.visualization import plot_histogram; plot_histogram(counts) creates a bar chart of measurement outcomes vs. their frequencies. Useful for visualizing probability distributions from quantum circuit measurements."},
+];
+
+const MODERATE = [
+  {s:"Quantum Gates (Intermediate)",q:"What is the result of HXH?",
+   fig:`  H·X·H = ?
+  Compute: (1/√2)[[1,1],[1,-1]] · [[0,1],[1,0]] · (1/√2)[[1,1],[1,-1]]`,
+   opts:["X","Y","Z","I"],ans:2,
+   exp:"HXH = Z. This is a fundamental identity: H conjugates X to Z and Z to X. H rotates between the X and Z eigenbases. Similarly HZH = X."},
+
+  {s:"Quantum Gates (Intermediate)",q:"What does the Toffoli (CCX) gate do?",
+   fig:`  Control1 ─●─
+  Control2 ─●─
+  Target   ─⊕─   Flips target iff BOTH controls = |1⟩`,
+   opts:["Flips target if either control is |1⟩","Flips target only when BOTH controls are |1⟩","Entangles three qubits","Applies Z to target"],ans:1,
+   exp:"Toffoli (CCX) is a doubly-controlled NOT: flips the target iff both controls are |1⟩. It is universal for classical reversible computing and important for quantum error correction and arithmetic circuits."},
+
+  {s:"Quantum Gates (Intermediate)",q:"The Rx(θ) gate is defined as:",
+   fig:`  Rx(θ) = cos(θ/2)·I − i·sin(θ/2)·X
+         = [[cos(θ/2),   -i·sin(θ/2)],
+            [-i·sin(θ/2), cos(θ/2)  ]]`,
+   opts:["e^(iθX/2)","cos(θ)I − i·sin(θ)X","cos(θ/2)I − i·sin(θ/2)X","e^(iθ)X"],ans:2,
+   exp:"Rx(θ) = cos(θ/2)I − i·sin(θ/2)X rotates the qubit by angle θ around the X-axis of the Bloch sphere. Note: Rx(π) = −iX ≈ X. Similarly Ry, Rz rotate around Y, Z axes."},
+
+  {s:"Quantum Gates (Intermediate)",q:"In Qiskit, the identity HXH = Z means:",
+   opts:["H and Z are the same gate","Sandwiching X between two H gates gives Z","H equals Z times X","H is the inverse of Z"],ans:1,
+   exp:"HXH = Z is a gate identity. It means: to implement a Z gate, you can apply H, then X, then H again. This is useful because on some hardware, X gates may be easier to implement than Z gates."},
+
+  {s:"Quantum Gates (Intermediate)",q:"What is the SWAP gate's action on |01⟩?",
+   fig:`  SWAP|01⟩ = |10⟩
+  SWAP = [[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]]`,
+   opts:["|00⟩","|11⟩","|10⟩","|01⟩ (unchanged)"],ans:2,
+   exp:"SWAP exchanges the states of two qubits: SWAP|01⟩=|10⟩, SWAP|10⟩=|01⟩. It can be decomposed into 3 CNOT gates. SWAP is used in quantum routing to move qubit information."},
+
+  {s:"Quantum Algorithms",q:"Deutsch's algorithm uses how many oracle calls?",
+   fig:`  |0⟩ ─H─────────H─ [measure]
+  |1⟩ ─H─[Uf]──────
+  
+  Only 1 oracle call vs 2 classical`,
+   opts:["2","1","n","log n"],ans:1,
+   exp:"Deutsch's algorithm solves whether a single-bit boolean function is constant or balanced with just 1 oracle query. Classical algorithms require 2 queries. This demonstrates quantum speedup for a simple problem."},
+
+  {s:"Quantum Algorithms",q:"Grover's algorithm achieves a speedup by amplifying the amplitude of the target state. How many iterations are optimal?",
+   fig:`  Optimal iterations ≈ π/4 · √N
+  For N=4:  ~1 iteration
+  For N=16: ~3 iterations`,
+   opts:["O(N) iterations","O(log N) iterations","O(√N) iterations","O(N²) iterations"],ans:2,
+   exp:"Grover's optimal iteration count is approximately π/4 · √N ≈ O(√N). Each iteration applies the oracle + Grover diffusion operator. After O(√N) iterations, measurement finds the target with high probability."},
+
+  {s:"Quantum Algorithms",q:"In Grover's algorithm, what does the Grover diffusion operator do?",
+   fig:`  D = 2|s⟩⟨s| − I   (inversion about average)
+  
+  Before: target has amplitude −1/√N
+  After:  target amplitude is boosted`,
+   opts:["Marks the target state","Inverts all amplitudes about their average (reflection about the uniform superposition)","Applies a phase to all states","Performs the QFT"],ans:1,
+   exp:"The Grover diffusion operator D = 2|s⟩⟨s|−I performs inversion about the mean: amplitudes above the average decrease, those below increase. Combined with the oracle's phase flip, this amplifies the target state's amplitude with each iteration."},
+
+  {s:"Quantum Algorithms",q:"What is the phase kickback trick?",
+   fig:`  Control ─────●──────
+  |−⟩    ─[Uf]──  →  phase ±1 kicked back to control
+  
+  If Uf|x⟩|−⟩ = (−1)^f(x)|x⟩|−⟩`,
+   opts:["A phase gate technique","When an ancilla in |−⟩ causes a phase of (−1)^f(x) to appear on the control qubit","A circuit optimization","A way to apply Z gates"],ans:1,
+   exp:"Phase kickback: when a CNOT acts on |x⟩|−⟩, the result is (−1)^x|x⟩|−⟩. The phase 'kicks back' onto the control. This is the basis of most quantum oracles in algorithms like Deutsch-Jozsa, Simon's, and Grover's."},
+
+  {s:"Quantum Algorithms",q:"Shor's algorithm's quantum speedup comes from efficiently computing:",
+   opts:["Large multiplications","The order r of a×(mod N) using quantum phase estimation","Matrix inversions","Searching unsorted databases"],ans:1,
+   exp:"Shor's key quantum step: given a random a coprime to N, find the order r such that aʳ≡1 (mod N). This order-finding uses quantum phase estimation + QFT and runs in O(log³N) vs classical O(exp((log N)^(1/3)))."},
+
+  {s:"Entanglement & Bell States",q:"Which circuit produces the Bell state |Ψ+⟩ = (|01⟩+|10⟩)/√2?",
+   fig:`  |0⟩ ─H─●─    (produces |Φ+⟩)
+  |0⟩ ───⊕─
+  
+  For |Ψ+⟩: add X to qubit 1 before the circuit`,
+   opts:["H on q0, CNOT(q0→q1)","X on q1, then H on q0, then CNOT(q0→q1)","CNOT(q0→q1), then H on both","H on both qubits"],ans:1,
+   exp:"The 4 Bell states are created by optionally applying X and/or Z before the standard H+CNOT circuit. To get |Ψ+⟩: first apply X to q1 (giving |01⟩), then H+CNOT creates (|01⟩+|10⟩)/√2."},
+
+  {s:"QFT",q:"What does the Quantum Fourier Transform (QFT) compute?",
+   fig:`  QFT|j⟩ = (1/√N) Σₖ e^(2πijk/N)|k⟩
+  
+  Maps amplitudes to their frequency components`,
+   opts:["The inverse Fourier transform","The discrete Fourier transform of the amplitude vector","The probability distribution","The Hadamard transform"],ans:1,
+   exp:"The QFT computes the DFT of the quantum amplitude vector: QFT|j⟩ = (1/√N)Σₖ e^(2πijk/N)|k⟩. It uses O(n²) gates vs O(n·2^n) for classical FFT, where n = log₂N."},
+
+  {s:"QFT",q:"What Qiskit import gives you the QFT circuit?",
+   opts:["from qiskit import QFT","from qiskit.circuit.library import QFT","from qiskit.algorithms import QFT","from qiskit.quantum_info import QFT"],ans:1,
+   exp:"The QFT is in qiskit.circuit.library: from qiskit.circuit.library import QFT. Usage: qc.append(QFT(n_qubits), qubit_list). Use QFT(n).inverse() for inverse QFT."},
+
+  {s:"QFT",q:"Quantum Phase Estimation (QPE) determines φ where U|ψ⟩ = e^(2πiφ)|ψ⟩. What does the final inverse QFT recover?",
+   fig:`  |0⟩⊗n ─H─[ctrl-U^(2^k)]─QFT†─ → |φ⟩ (binary expansion)
+  |ψ⟩   ─────────────────────── → |ψ⟩`,
+   opts:["The eigenstate |ψ⟩","The binary representation of the phase φ in the ancilla register","The norm of U","The circuit depth"],ans:1,
+   exp:"QPE uses n ancilla qubits initialized to |+⟩ states, applies controlled-U^(2^k) gates, then inverse QFT. The final measurement gives the n-bit binary approximation of the phase φ."},
+
+  {s:"Variational Algorithms",q:"VQE (Variational Quantum Eigensolver) is based on which principle?",
+   fig:`  E(θ) = ⟨ψ(θ)|H|ψ(θ)⟩ ≥ E_ground
+  
+  Minimize E(θ) over parameters θ → ground state`,
+   opts:["No-cloning theorem","Variational principle: the expectation value ⟨H⟩ is always ≥ ground state energy","Grover's amplitude amplification","QFT periodicity"],ans:1,
+   exp:"VQE is based on the variational principle: for any trial state |ψ(θ)⟩, ⟨ψ(θ)|H|ψ(θ)⟩ ≥ E₀ (ground state energy). We minimize this expectation value over parameters θ using a classical optimizer."},
+
+  {s:"Variational Algorithms",q:"In Qiskit, which class creates a parameterized circuit for VQE?",
+   fig:`  from qiskit.circuit import Parameter
+  θ = Parameter('θ')
+  qc.ry(θ, 0)  # Parameterized rotation`,
+   opts:["ParameterVector only","Parameter and ParameterVector from qiskit.circuit","VariableGate","DynamicParameter"],ans:1,
+   exp:"Parameter (scalar) and ParameterVector (list of parameters) from qiskit.circuit create symbolic parameters for variational circuits. Assign values with circuit.assign_parameters({θ: value})."},
+
+  {s:"NISQ",q:"What does NISQ stand for?",
+   opts:["Non-Isolated Superposition Quantum","Noisy Intermediate-Scale Quantum","Near-Ideal Silicon Qubit","Normalized Interference Sequence Qubit"],ans:1,
+   exp:"NISQ = Noisy Intermediate-Scale Quantum (coined by John Preskill, 2018). Refers to today's ~50-1000 qubit processors that lack full quantum error correction and have significant gate noise."},
+
+  {s:"NISQ",q:"QAOA (Quantum Approximate Optimization Algorithm) approximates solutions to:",
+   fig:`  QAOA alternates:
+  Problem unitary: U_C(γ) = e^(−iγC)
+  Mixer unitary:   U_B(β) = e^(−iβB)
+  Optimize (γ,β) classically`,
+   opts:["Molecular simulation","Combinatorial optimization problems (MaxCut, TSP, etc.)","Integer factoring","Database search"],ans:1,
+   exp:"QAOA is designed for combinatorial optimization. It encodes a problem Hamiltonian C and alternates between applying e^(−iγC) (problem) and e^(−iβB) (mixer) layers. The angles γ,β are optimized classically."},
+
+  {s:"Measurement & Noise",q:"What is the purpose of a noise model in Qiskit simulation?",
+   fig:`  from qiskit_aer.noise import NoiseModel
+  from qiskit_ibm_runtime.fake_provider import FakeNairobi
+  noise_model = NoiseModel.from_backend(FakeNairobi())`,
+   opts:["To speed up simulation","To mimic the realistic noise of a real quantum device","To add error correction","To increase qubit count"],ans:1,
+   exp:"A noise model adds realistic quantum errors (depolarizing, readout, gate errors) to simulate how a real device behaves. FakeBackends automatically load noise models from real IBM devices."},
+
+  {s:"Measurement & Noise",q:"Zero-noise extrapolation (ZNE) is a technique for:",
+   opts:["Simulating noiseless circuits","Estimating the zero-noise result by running at amplified noise levels and extrapolating back","Correcting measurement errors","Increasing circuit depth"],ans:1,
+   exp:"ZNE (quantum error mitigation): run the circuit at multiple noise levels (1x, 2x, 3x noise via gate folding), measure the observable at each, then extrapolate back to zero noise. No physical overhead qubits needed."},
+
+  {s:"Transpilation",q:"What does Qiskit's transpiler optimization_level=3 do differently from level=1?",
+   opts:["More qubits","Noise-aware routing that minimizes error rates based on device calibration data","More shots","Longer circuit"],ans:1,
+   exp:"Level 3 transpilation applies noise-adaptive routing: qubit mapping and gate scheduling are optimized using the device's current error rates. Level 1 only does basic layout and routing without noise awareness."},
+
+  {s:"Transpilation",q:"What is the native gate set of most IBM quantum devices?",
+   fig:`  IBM native gates: {CX, ID, RZ, SX, X}
+  All circuits compiled to these before running on hardware`,
+   opts:["{H, CNOT, T}","{CX, ID, RZ, SX, X}","{H, X, Z, CNOT, Toffoli}","{CZ, H, T}"],ans:1,
+   exp:"IBM's native basis gates are {CX, ID, RZ, SX, X}. Transpilation decomposes your circuit into only these gates. RZ is a virtual Z-rotation (no physical time cost on IBM devices)."},
+
+  {s:"Quantum Error Correction",q:"The 3-qubit repetition code encodes:",
+   fig:`  |0⟩_L = |000⟩
+  |1⟩_L = |111⟩
+  
+  Corrects single bit-flip errors via majority vote`,
+   opts:["|0⟩ → |00⟩, |1⟩ → |11⟩","|0⟩ → |000⟩, |1⟩ → |111⟩","|0⟩ → |+⟩, |1⟩ → |−⟩","Single qubit into 3 superposed states"],ans:1,
+   exp:"The 3-qubit bit-flip code: |0⟩_L = |000⟩, |1⟩_L = |111⟩. Uses two ancilla CNOTs to detect errors. Error correction uses majority voting: |010⟩ is corrected to |000⟩. Cannot correct phase errors."},
+
+  {s:"Quantum Communication",q:"Quantum teleportation requires how many classical bits to transfer a qubit state?",
+   fig:`  Alice                  Bob
+  ─[Bell meas]─ 2 cbits →─[corrections]─
+  
+  Needs pre-shared Bell pair + 2 classical bits`,
+   opts:["0","1","2","Unlimited"],ans:2,
+   exp:"Quantum teleportation uses a pre-shared Bell pair + 2 classical bits communicated from Alice to Bob. Bob applies X and/or Z corrections based on Alice's 2-bit measurement result to recover the teleported state."},
+
+  {s:"Quantum Complexity",q:"BQP stands for:",
+   opts:["Bounded Quantum Polynomial time — problems solvable by quantum computer in polynomial time with bounded error","Binary Quantum Processing","Boolean Quantum Protocol","Bounded Quantum Probability"],ans:0,
+   exp:"BQP (Bounded-error Quantum Polynomial time) is the class of problems solvable by a quantum computer in polynomial time with ≥2/3 success probability. It contains P and BPP, and is contained in PSPACE."},
+
+  {s:"Advanced Qiskit",q:"What is the Qiskit Estimator primitive used for?",
+   fig:`  from qiskit.primitives import Estimator
+  estimator = Estimator()
+  job = estimator.run([qc], [observable])
+  result = job.result()
+  expectation = result.values[0]`,
+   opts:["Getting measurement count distributions","Computing expectation values ⟨ψ|H|ψ⟩ efficiently","Running circuits with noise","Transpiling circuits"],ans:1,
+   exp:"Estimator directly computes ⟨ψ|H|ψ⟩ for a given Hermitian observable H without sampling. This is more efficient than Sampler+post-processing for VQE, QAOA, and other variational algorithms."},
+
+  {s:"Advanced Qiskit",q:"What is the Qiskit Sampler primitive?",
+   opts:["Estimates expectation values","Returns quasi-probability distributions (measurement outcome distributions) for circuits","Transpiles circuits","Runs on hardware only"],ans:1,
+   exp:"Sampler runs the circuit and returns quasi-probability distributions over measurement outcomes. It handles shot noise and output format automatically. Use for QAOA angle optimization or when you need the full distribution."},
+
+  {s:"Advanced Qiskit",q:"In Qiskit Runtime, what does session.run() provide that simple backend.run() does not?",
+   opts:["More qubits","Priority queue access and reduced overhead between circuit executions (primitives run closer to hardware)","Free shots","Noise-free simulation"],ans:1,
+   exp:"Qiskit Runtime sessions batch jobs on the server side, reducing classical-quantum communication overhead. This is crucial for iterative algorithms like VQE where many circuit evaluations are needed."},
+
+  {s:"Circuit Decomposition",q:"Every quantum gate can be decomposed using which universal gate set?",
+   fig:`  Universal set: {H, T, CNOT}
+  Or equivalently: {U3, CX} (IBM's original)
+  Or:  {SX, RZ, CX}`,
+   opts:["{H, X, Z}","{H, T, CNOT}","{X, CNOT}","{H, S, CNOT}"],ans:1,
+   exp:"{H, T, CNOT} is a universal gate set: any unitary operation can be approximated to arbitrary precision. The Solovay-Kitaev theorem guarantees efficient approximation. T provides the non-Clifford component."},
+
+  {s:"Quantum Algorithms",q:"Simon's algorithm finds a hidden string s. What is its quantum advantage?",
+   opts:["Constant vs linear classical","Exponential: O(n) quantum queries vs O(2^(n/2)) classical","Polynomial vs exponential","Quadratic vs linear"],ans:1,
+   exp:"Simon's algorithm finds the hidden period s (where f(x)=f(x⊕s)) using O(n) quantum queries. The best classical algorithm needs O(2^(n/2)) queries. Simon's algorithm inspired Shor's period-finding algorithm."},
+
+  {s:"Quantum Phase Estimation",q:"In QPE, more ancilla qubits gives:",
+   fig:`  n ancilla qubits → φ approximated to n bits
+  n=3: error ≤ 1/8
+  n=10: error ≤ 1/1024`,
+   opts:["More qubits to process","Higher precision estimate of the phase φ","Faster runtime","Lower noise"],ans:1,
+   exp:"QPE with n ancilla qubits estimates phase φ to n binary digits of precision (error ≤ 2^(-n)). Trade-off: more ancilla qubits → more circuit depth and CNOT gates."},
+
+  {s:"Quantum Measurements",q:"What is a POVM (Positive Operator-Valued Measure)?",
+   opts:["A type of quantum gate","A generalization of projective measurements that includes imperfect/indirect measurements","A noise model","A Qiskit class"],ans:1,
+   exp:"A POVM {Mᵢ} is a set of positive operators summing to identity: ΣMᵢ=I. Probability of outcome i is Tr(Mᵢρ). POVMs generalize projective measurements and can describe realistic, imperfect detectors."},
+
+  {s:"Density Matrices",q:"A density matrix ρ represents:",
+   fig:`  Pure state: ρ = |ψ⟩⟨ψ|, Tr(ρ²) = 1
+  Mixed state: ρ = Σpᵢ|ψᵢ⟩⟨ψᵢ|, Tr(ρ²) < 1`,
+   opts:["Only pure states","Mixed states (statistical ensembles of pure states) and pure states — a more general formalism","The unitary of a circuit","The measurement basis"],ans:1,
+   exp:"Density matrix ρ is the most general description of a quantum state. Pure state: ρ=|ψ⟩⟨ψ| (Tr(ρ²)=1). Mixed state: ρ=Σᵢpᵢ|ψᵢ⟩⟨ψᵢ| (Tr(ρ²)<1). Needed for open quantum systems and noise."},
+
+  {s:"Quantum Algorithms",q:"The Bernstein-Vazirani algorithm finds a hidden string s using:",
+   fig:`  f(x) = s·x (mod 2)  [dot product]
+  Classical: n queries needed
+  Quantum: 1 query suffices!`,
+   opts:["O(n) queries","O(log n) queries","O(1) = just 1 query","O(√n) queries"],ans:2,
+   exp:"Bernstein-Vazirani finds hidden string s in f(x)=s·x (mod 2) with a single oracle call. Classical: requires n queries (test each bit). Quantum: H⊗n + oracle + H⊗n + measure → s directly in 1 shot."},
+
+  {s:"Quantum Algorithms",q:"What property must the oracle Uf have in quantum algorithms?",
+   fig:`  Uf: |x⟩|y⟩ → |x⟩|y⊕f(x)⟩
+  
+  Must be UNITARY (reversible)`,
+   opts:["It must be irreversible","It must be unitary (reversible): Uf|x,y⟩ = |x,y⊕f(x)⟩","It must measure the input","It must create entanglement"],ans:1,
+   exp:"Quantum oracles must be unitary to be valid quantum operations. The standard form Uf:|x⟩|y⟩→|x⟩|y⊕f(x)⟩ is reversible and implements f without measuring/destroying the input."},
+
+  {s:"Quantum Phase Estimation",q:"In QPE, more ancilla qubits gives:",
+   fig:`  n ancilla qubits → φ approximated to n bits
+  n=3: error ≤ 1/8
+  n=10: error ≤ 1/1024`,
+   opts:["More qubits to process","Higher precision estimate of the phase φ","Faster runtime","Lower noise"],ans:1,
+   exp:"QPE with n ancilla qubits estimates phase φ to n binary digits of precision (error ≤ 2^(-n)). Trade-off: more ancilla qubits → more circuit depth and CNOT gates."},
+];
+
+const HARD = [
+  {s:"Advanced Algorithms",q:"What is the query complexity of the Deutsch-Jozsa algorithm on n-bit functions?",
+   fig:`  Classical: 2^(n-1)+1 queries (worst case)
+  Quantum:   1 query  (always)
+  
+  Exponential separation!`,
+   opts:["O(log n)","O(√n)","O(1) — exactly 1 oracle call","O(n)"],ans:2,
+   exp:"Deutsch-Jozsa uses exactly 1 oracle call for any n, while classically 2^(n-1)+1 queries are needed in the worst case. This gives an exponential quantum speedup, though the problem itself has limited practical use."},
+
+  {s:"Advanced Algorithms",q:"In Simon's algorithm, the quantum circuit outputs vectors z such that z·s = 0 (mod 2). Why do we need O(n) such vectors?",
+   fig:`  After O(n) quantum samples we have n-1 linearly
+  independent equations z·s = 0, uniquely determining s.
+  Classical post-processing: Gaussian elimination`,
+   opts:["To match classical complexity","To get n−1 linearly independent equations over GF(2) that uniquely determine the n-bit string s via Gaussian elimination","For noise cancellation","To improve the probability of success"],ans:1,
+   exp:"Each quantum sample gives one constraint z·s=0 mod 2. We need n−1 linearly independent such vectors to uniquely determine s (over GF(2)). With O(n) samples, Gaussian elimination recovers s efficiently in classical post-processing."},
+
+  {s:"Advanced Algorithms",q:"Grover's algorithm provides a provably optimal speedup. What lower bound proves classicality requires Ω(N) queries?",
+   opts:["Polynomial method","Adversary method (quantum adversary)","Both polynomial and adversary methods prove the Ω(√N) quantum lower bound, which matches Grover","The circuit complexity bound"],ans:2,
+   exp:"The optimality of Grover's O(√N) speedup is proven via the quantum adversary method: any quantum algorithm requires Ω(√N) queries for unstructured search. The polynomial method also gives tight lower bounds for many problems."},
+
+  {s:"Shor's Algorithm",q:"In Shor's algorithm, after finding the order r of a^r ≡ 1 (mod N), how do you extract factors?",
+   fig:`  If r is even AND a^(r/2) ≢ -1 (mod N):
+  gcd(a^(r/2) ± 1, N) gives non-trivial factors
+  
+  Probability of success ≥ 1 − 1/2^(k-1)
+  (k = number of distinct prime factors of N)`,
+   opts:["Take r mod N","Compute gcd(a^(r/2)±1, N) — these are the non-trivial factors","Take r/2 directly","Apply QFT to r"],ans:1,
+   exp:"Once r is found: if r is even and a^(r/2) ≢ −1 mod N, then gcd(a^(r/2)±1, N) gives the non-trivial factors of N with high probability. This reduction from factoring to order-finding is purely classical."},
+
+  {s:"Shor's Algorithm",q:"What is the circuit depth of Shor's algorithm for factoring an n-bit integer?",
+   fig:`  QPE requires: O(n) control qubits
+                   O(n³) gates for modular exponentiation
+  Total: O(n³) gates, O(n) qubits`,
+   opts:["O(n)","O(n²)","O(n³) — dominated by modular exponentiation","O(2^n)"],ans:2,
+   exp:"Shor's circuit has O(n³) gate complexity: the bottleneck is implementing modular exponentiation a^x mod N as a quantum circuit, which requires O(n²) multiplications each costing O(n) gates. Total: O(n³) with O(n) qubits."},
+
+  {s:"QFT & Phase Estimation",q:"Kitaev's phase estimation uses which measurement strategy instead of QFT?",
+   fig:`  Standard QPE: QFT at end (needs many qubits simultaneously)
+  Kitaev's: iterative — 1 ancilla qubit, measure+reset,
+            use Bayesian/maximum likelihood post-processing`,
+   opts:["Hadamard test only","Iterative phase estimation: one ancilla qubit, repeated measurements, classical post-processing","SWAP test","Quantum Zeno measurement"],ans:1,
+   exp:"Kitaev's iterative QPE uses a single ancilla qubit repeatedly: apply controlled-U^(2^k), measure, reset, repeat. Classical maximum likelihood / Bayesian inference reconstructs φ. Trades circuit width for depth."},
+
+  {s:"QFT & Phase Estimation",q:"The QFT circuit on n qubits uses exactly how many Hadamard and controlled-R_k gates?",
+   fig:`  n H gates  +  n(n-1)/2 controlled-phase gates
+  Total: n(n+1)/2 = O(n²) gates
+  
+  Compare: classical FFT = O(n·2^n)`,
+   opts:["n gates total","n² gates total","n(n+1)/2 gates (O(n²))","2^n gates"],ans:2,
+   exp:"QFT circuit: n Hadamard gates + controlled-R_k gates for k=2..n, k=2..n-1, etc. Total = n + (n-1) + ... + 1 = n(n+1)/2 = O(n²) gates. Much smaller than classical DFT's O(N log N) = O(n·2^n)."},
+
+  {s:"Quantum Error Correction",q:"What are the three error types that any single-qubit error correction code must handle?",
+   fig:`  Any single-qubit error decomposes into:
+  X error:  bit flip
+  Z error:  phase flip
+  Y error:  Y = iXZ (bit+phase flip)
+  
+  Correct X,Z → correct all single-qubit errors`,
+   opts:["Read, write, execute errors","X (bit flip), Z (phase flip), Y (both) — any single-qubit error decomposes in the Pauli basis","Decoherence, crosstalk, leakage","Gate, measurement, initialization errors"],ans:1,
+   exp:"Any single-qubit error can be written as a linear combination of I,X,Y,Z (Pauli basis). If a code can detect and correct X and Z errors independently, it corrects all single-qubit errors including Y=iXZ. This is the discretization of errors."},
+
+  {s:"Quantum Error Correction",q:"The Shor code uses 9 physical qubits. What is its code distance?",
+   fig:`  Shor code: encodes 1 logical qubit in 9 physical
+  [[9,1,3]] code: n=9, k=1, d=3
+  
+  Corrects any single-qubit error (d=3 → t=1)`,
+   opts:["d=1","d=2","d=3","d=9"],ans:2,
+   exp:"The Shor [[9,1,3]] code has distance d=3, meaning it can correct any single-qubit error (t=⌊(d-1)/2⌋=1). It concatenates the 3-qubit phase-flip code inside the 3-qubit bit-flip code."},
+
+  {s:"Quantum Error Correction",q:"What is the stabilizer formalism?",
+   fig:`  A stabilizer code is defined by a group S of Pauli operators
+  that stabilize (fix) the codewords: S|ψ⟩ = |ψ⟩ ∀S ∈ S
+  
+  Errors anticommute with some stabilizer → detectable`,
+   opts:["A classical error correction method","A framework describing quantum error correcting codes using Pauli group operators that stabilize the codespace","A quantum gate decomposition method","A noise model framework"],ans:1,
+   exp:"Stabilizer codes (Gottesman): the codespace is defined as the +1 eigenspace of a set of commuting Pauli operators (stabilizers). Errors are detected because they anticommute with at least one stabilizer, giving a −1 syndrome measurement."},
+
+  {s:"Quantum Error Correction",q:"The surface code's threshold error rate is approximately:",
+   fig:`  Surface code threshold ≈ 1%
+  Below threshold: logical error → 0 as code grows
+  Above threshold: logical error → 1 as code grows`,
+   opts:["0.01% (10^-4)","1% (10^-2)","10% (10^-1)","0.1% (10^-3)"],ans:1,
+   exp:"The surface code has a ~1% physical error threshold, the highest of any topological code. If each physical gate has error rate below ~1%, increasing code distance exponentially suppresses the logical error rate."},
+
+  {s:"Fault Tolerance",q:"Why are T gates more expensive than Clifford gates in fault-tolerant quantum computing?",
+   fig:`  Clifford group: {H, S, CNOT} — transversal on many codes
+  T gate: NOT transversal on stabilizer codes
+  
+  T gate requires: magic state distillation
+  Cost: ~100-1000x more resources than Clifford gates`,
+   opts:["T gates are slower to execute","T gates cannot be implemented transversally on CSS codes — they require expensive magic state distillation protocols","T gates create more decoherence","T gates require more qubits to compile"],ans:1,
+   exp:"The Eastin-Knill theorem: no quantum error correcting code can transversally implement all of a universal gate set. T gates require magic state distillation (preparing high-fidelity T|+⟩ states), costing ~100-1000x more resources."},
+
+  {s:"Clifford Group",q:"What is the Clifford group?",
+   fig:`  Clifford gates map Pauli operators to Pauli operators:
+  CliffordGate · Pauli · CliffordGate† = Pauli
+  
+  Generated by: {H, S, CNOT}
+  Classical simulation: O(n²) via Gottesman-Knill`,
+   opts:["All quantum gates","The group of gates generated by {H, S, CNOT} that map Pauli operators to Pauli operators under conjugation","Gates with no phase shifts","Universal quantum gate set"],ans:1,
+   exp:"Clifford group = gates generated by {H,S,CNOT}. They normalize the Pauli group: CPC† ∈ Pauli group for any P. Gottesman-Knill theorem: Clifford circuits can be simulated classically in O(n²) time."},
+
+  {s:"Clifford Group",q:"The Gottesman-Knill theorem states that Clifford circuits:",
+   opts:["Are universal for quantum computing","Can be efficiently simulated classically in O(n²) time using the stabilizer formalism","Require exponential resources","Cannot create entanglement"],ans:1,
+   exp:"Gottesman-Knill: any quantum circuit using only Clifford gates (H,S,CNOT) + Pauli measurements on stabilizer states can be simulated classically in O(n²) time. This means Clifford circuits alone are NOT sufficient for quantum speedup."},
+
+  {s:"Advanced Qiskit",q:"What does SparsePauliOp represent in Qiskit?",
+   fig:`  H = SparsePauliOp.from_list([('ZZ', 1.0), ('XX', -0.5)])
+  = ZZ − 0.5·XX  (sparse Pauli sum)
+  
+  Used as Hamiltonians in VQE/QAOA`,
+   opts:["A sparse quantum circuit","A Hamiltonian/observable as a sum of Pauli strings — memory-efficient representation for quantum chemistry","A noise model","A measurement filter"],ans:1,
+   exp:"SparsePauliOp represents observables as sparse weighted sums of Pauli strings: H=ΣᵢcᵢPᵢ. This is the natural form for quantum chemistry Hamiltonians (Jordan-Wigner/Bravyi-Kitaev mappings) and QAOA cost functions."},
+
+  {s:"Advanced Qiskit",q:"In Qiskit's PassManager, what is a transpilation pass?",
+   fig:`  pm = PassManager([
+    SetLayout(layout),
+    FullAncillaAllocation(),
+    ApplyLayout(),
+    BasisTranslator(sel, target_basis),
+    OptimizeSwapBeforeMeasure()
+  ])`,
+   opts:["A shot in simulation","A transformation pass that analyzes or transforms the circuit DAG (directed acyclic graph) during transpilation","A quantum gate","A measurement protocol"],ans:1,
+   exp:"A transpilation pass is a circuit transformation step. Analysis passes read circuit properties. Transformation passes modify the circuit DAG. PassManager chains passes for custom transpilation pipelines beyond the standard optimization_level settings."},
+
+  {s:"Advanced Algorithms",q:"HHL (Harrow-Hassidim-Lloyd) algorithm solves Ax=b with what speedup?",
+   fig:`  Classical: O(N) for N-dim vector, sparse A
+  HHL quantum: O(log N · poly(κ, ε))
+  κ = condition number, ε = error
+  
+  Exponential speedup — with important caveats!`,
+   opts:["Quadratic speedup: O(√N)","Exponential: O(polylog(N)) vs O(N) classical — with caveats about input/output","Linear speedup: O(N/2)","No speedup — equivalent to classical"],ans:1,
+   exp:"HHL solves Ax=b in O(log(N)·κ²/ε) time, exponentially faster than classical O(N·κ). Critical caveats: input must be quantum (quantum RAM needed), output is quantum (reading classical output destroys speedup)."},
+
+  {s:"Quantum Complexity",q:"Which complexity class separation is believed (not yet proven) about BQP?",
+   fig:`  P ⊆ BPP ⊆ BQP ⊆ PSPACE
+  
+  Believed: P ⊊ BQP (quantum is faster than classical)
+  Believed: BQP ⊊ PSPACE (quantum can't solve everything)
+  Open: NP ⊆ BQP? (quantum for NP-complete?)`,
+   opts:["BQP = P (quantum adds nothing)","P ⊊ BQP ⊊ NP — quantum is strictly between classical and NP","P ⊆ BPP ⊆ BQP ⊆ PSPACE — believed strict containments, but P⊊BQP not proven","BQP contains NP"],ans:2,
+   exp:"Known: P⊆BPP⊆BQP⊆PSPACE and BQP⊆PP. Strongly believed but unproven: P⊊BQP (factoring suggests this). Open: whether NP⊆BQP (quantum likely cannot solve NP-complete problems efficiently)."},
+
+  {s:"Quantum Machine Learning",q:"What is the quantum kernel method?",
+   fig:`  Classical SVM kernel: k(x,x') = φ(x)·φ(x')
+  Quantum kernel: k(x,x') = |⟨ψ(x)|ψ(x')⟩|²
+  
+  Feature map: x → |ψ(x)⟩ via quantum circuit`,
+   opts:["A classical neural network on quantum hardware","Estimating inner products |⟨ψ(x)|ψ(x')⟩|² between quantum feature states for use in SVMs","A Grover-based ML algorithm","Quantum Fourier features"],ans:1,
+   exp:"Quantum kernel methods encode classical data x into quantum states |ψ(x)⟩ via a parameterized circuit. The kernel k(x,x')=|⟨ψ(x)|ψ(x')⟩|² is hard to compute classically but easy on a quantum computer. Used in quantum SVMs."},
+
+  {s:"Advanced QEC",q:"What is the distance of the [[7,1,3]] Steane code?",
+   fig:`  Steane code: [[n=7, k=1, d=3]]
+  7 physical qubits → 1 logical qubit
+  Corrects all single-qubit errors
+  Based on Hamming [7,4,3] classical code`,
+   opts:["1","2","3","7"],ans:2,
+   exp:"The Steane [[7,1,3]] code has distance d=3, correcting any single-qubit error. It's a CSS code based on the classical Hamming [7,4,3] code. It has transversal H, CNOT, and S gates (important for fault tolerance)."},
+
+  {s:"Advanced QEC",q:"What distinguishes a CSS (Calderbank-Shor-Steane) code?",
+   fig:`  CSS code: X-stabilizers from code C2
+             Z-stabilizers from code C1
+  where C2 ⊆ C1 (classical codes)
+  
+  Separate X and Z error correction`,
+   opts:["Uses only Clifford gates","Built from two classical linear codes — X and Z stabilizers come from separate classical codes, allowing independent X and Z error correction","Requires ancilla qubits","Uses surface code structure"],ans:1,
+   exp:"CSS codes (Calderbank, Shor, Steane 1996): X-type stabilizers from classical code C2, Z-type from C1 (with C2⊆C1). This separation allows independent X and Z error detection/correction. Steane [7,1,3] and Shor [9,1,3] are CSS codes."},
+
+  {s:"Quantum Chemistry",q:"In VQE for quantum chemistry, the UCCSD ansatz stands for:",
+   fig:`  UCCSD: Unitary Coupled Cluster Singles and Doubles
+  
+  |ψ⟩ = e^(T-T†)|HF⟩
+  T = T₁ (singles) + T₂ (doubles)`,
+   opts:["Universal Controlled Circuit Single Depth","Unitary Coupled Cluster Singles and Doubles — a chemically motivated ansatz for electronic structure","Unitary Classical Circuit Simulation Decomposition","Uniform Cluster Creation and Superposition Decomposition"],ans:1,
+   exp:"UCCSD (Unitary Coupled Cluster SD) is the standard VQE ansatz for chemistry: |ψ⟩=e^(T-T†)|HF⟩ where T=T₁+T₂ includes single and double excitations from the Hartree-Fock reference. It approximates exact coupled cluster theory."},
+
+  {s:"Quantum Walk",q:"Quantum walks provide a speedup over classical random walks for which problem?",
+   fig:`  Classical random walk on N-node graph: O(N) hitting time
+  Quantum walk: O(√N) hitting time
+  
+  Application: element distinctness, graph properties`,
+   opts:["Graph coloring","Hitting time problems: quantum walk hits a marked node in O(√N) vs O(N) classical","Shortest path","All graph problems"],ans:1,
+   exp:"Quantum walks (Aharonov, Kempe, Vazirani) achieve O(√N) hitting time vs O(N) classical. Applications include Ambainis' element distinctness algorithm (O(N^(2/3)) queries) and Magniez et al.'s triangle finding."},
+
+  {s:"NISQ Advanced",q:"Barren plateaus in variational quantum algorithms refer to:",
+   fig:`  ∂E/∂θ = ⟨∂ψ/∂θ|H|ψ⟩ + h.c.
+  
+  For random n-qubit circuits:
+  Var[∂E/∂θ] = O(1/2^n) → exponentially small gradients!`,
+   opts:["A flat energy landscape due to poor problem encoding","Exponentially vanishing gradients in parameterized quantum circuits as the number of qubits/layers grows","A type of local minima","Hardware connectivity limitations"],ans:1,
+   exp:"Barren plateaus (McClean et al. 2018): for random deep parameterized circuits, gradients of the cost function become exponentially small in qubit number: Var[∂E/∂θ]=O(1/2^n). Makes classical optimization infeasible. Key challenge for QML/VQE."},
+
+  {s:"Quantum Information",q:"What is quantum mutual information I(A:B)?",
+   fig:`  I(A:B) = S(A) + S(B) − S(AB)
+  where S(ρ) = −Tr(ρ log ρ) is von Neumann entropy
+  
+  I(A:B) = 0 iff A,B are uncorrelated
+  I(A:B) > 0 includes classical + quantum correlations`,
+   opts:["The entanglement entropy","S(A)+S(B)−S(AB) — total (classical+quantum) correlations between subsystems A and B","The amount of entanglement","Just the von Neumann entropy"],ans:1,
+   exp:"Quantum mutual information I(A:B)=S(A)+S(B)−S(AB) measures total (classical+quantum) correlations. For pure states, I(A:B)=2S(A)=2E (twice the entanglement entropy). For mixed states, I includes classical correlations too."},
+
+  {s:"Quantum Information",q:"What is the quantum channel capacity?",
+   fig:`  Classical capacity C = max_ρ χ(N) (Holevo capacity)
+  Quantum capacity Q = coherent information
+  
+  LSD theorem: Q = lim (1/n) I_c(ρ^⊗n, N^⊗n)`,
+   opts:["Maximum gate speed","The maximum rate of quantum information reliably transmittable through a noisy channel","Number of qubits in the channel","Decoherence time"],ans:1,
+   exp:"Channel capacity quantifies information transmission through a noisy quantum channel. Classical capacity C (Holevo bound), quantum capacity Q (LSD theorem using coherent information), and entanglement-assisted capacity are all distinct quantities."},
+
+  {s:"Tensor Networks",q:"Matrix Product States (MPS) efficiently represent:",
+   fig:`  |ψ⟩ = Σ A[1]^(s₁) A[2]^(s₂) ··· A[n]^(sₙ) |s₁s₂···sₙ⟩
+  
+  Efficient for: low-entanglement / 1D states (χ small)
+  χ = bond dimension (max entanglement)`,
+   opts:["Any quantum state with exponential efficiency","States with limited entanglement (area law) — 1D systems efficiently described with bond dimension χ","Only product states","States with maximal entanglement"],ans:1,
+   exp:"MPS efficiently represents quantum states satisfying the entanglement area law (entropy ∝ boundary size). For 1D systems at the area law, MPS with polynomial bond dimension χ captures the state exactly. DMRG uses MPS for 1D quantum systems."},
+
+  {s:"Quantum Simulation",q:"The Trotter-Suzuki decomposition approximates e^(-iHt) for H = A + B using:",
+   fig:`  First order: e^(-i(A+B)t) ≈ e^(-iAt)e^(-iBt) + O(t²)
+  Second order: e^(-i(A+B)t) ≈ e^(-iAt/2)e^(-iBt)e^(-iAt/2) + O(t³)
+  
+  Trotter error: ε ~ O(t²/r) for r steps`,
+   opts:["Exact decomposition","Product of exponentials of individual terms, with error O(t^(p+1)) for p-th order","QFT-based decomposition","Phase kickback"],ans:1,
+   exp:"Trotter decomposition: e^(-i(A+B)t) ≈ (e^(-iAt/r)e^(-iBt/r))^r with error O(t²/r). Higher-order Suzuki formulas achieve O(t^(2k+1)) errors. Used in quantum simulation of Hamiltonians like the Hubbard model."},
+
+  {s:"Quantum Cryptography",q:"What is the security basis of BB84 QKD?",
+   fig:`  BB84 uses two conjugate bases:
+  Z-basis: {|0⟩,|1⟩}  X-basis: {|+⟩,|−⟩}
+  
+  Eavesdrop detection: basis disagreement → errors
+  Security: Heisenberg uncertainty + no-cloning`,
+   opts:["Computational hardness of factoring","Information-theoretic security from the Heisenberg uncertainty principle and no-cloning: eavesdropping disturbs the quantum states, introducing detectable errors","Quantum error correction","Entanglement swapping"],ans:1,
+   exp:"BB84's security is information-theoretic (unconditional), not computational. It relies on: (1) no-cloning: Eve can't copy qubits, (2) Heisenberg: measuring in wrong basis disturbs the state. Alice and Bob detect Eve by comparing a subset of bits."},
+
+  {s:"Quantum Metrology",q:"Heisenberg scaling in quantum metrology achieves which precision for N probes?",
+   fig:`  Classical (shot noise): ΔΦ ~ 1/√N
+  Quantum (Heisenberg): ΔΦ ~ 1/N
+  
+  Example: GHZ state |000..0⟩+|111..1⟩/√2
+  achieves 1/N precision`,
+   opts:["1/√N (same as classical)","1/N — Heisenberg limit, quadratically better than classical 1/√N","1/N² (super-Heisenberg)","1/log(N)"],ans:1,
+   exp:"Heisenberg scaling ΔΦ~1/N uses quantum entanglement (GHZ or NOON states) to achieve precision 1/N, quadratically better than classical shot noise 1/√N. This is the ultimate quantum limit for phase estimation."},
+
+  {s:"Advanced Qiskit",q:"What does qiskit.synthesis.two_qubit_to_weyl() compute?",
+   fig:`  Every 2-qubit gate = local unitaries + interaction:
+  U = (A₁⊗A₂) · exp(i(cₓXX + c_yYY + c_zZZ)) · (B₁⊗B₂)
+  
+  Weyl chamber: 0 ≤ cz ≤ cy ≤ cx ≤ π/4`,
+   opts:["The QFT of a 2-qubit gate","The Weyl (canonical) decomposition of any 2-qubit unitary into local gates + a canonical interaction described by 3 real parameters (cx,cy,cz)","The CNOT count","The gate fidelity"],ans:1,
+   exp:"The Weyl decomposition canonically decomposes any 2-qubit unitary: U = (A₁⊗A₂)exp(i(cxXX+cyYY+czZZ))(B₁⊗B₂). The 3 interaction parameters (cx,cy,cz) live in the Weyl chamber and determine the CNOT count needed."},
+
+  {s:"Advanced Qiskit",q:"Qiskit's SabreLayout transpiler pass uses which heuristic?",
+   fig:`  SABRE: Stochastic SWAP Based Routing Enumerator
+  
+  1. Forward pass: greedily route gates
+  2. Backward pass: improve routing
+  3. Repeat with different random seeds
+  → Finds near-optimal SWAP insertion`,
+   opts:["A* search over qubit mappings","Stochastic SWAP-based routing (SABRE): bidirectional heuristic pass that minimizes SWAP gate insertions","Noise-aware breadth-first search","Integer linear programming"],ans:1,
+   exp:"SABRE (Li et al. 2019) uses a bidirectional heuristic: forward and backward lookahead passes greedily insert SWAPs to satisfy connectivity. Runs multiple random seeds, picks best result. O(n²d) complexity where d=depth."},
+
+  {s:"Quantum Advantage",q:"Google's 2019 quantum supremacy experiment used random circuit sampling to demonstrate advantage. What was their key claim?",
+   fig:`  53-qubit Sycamore processor
+  Task: sample from random circuit distribution
+  
+  Quantum: ~200 seconds
+  Classical estimate: ~10,000 years
+  (Later revised by classical algorithms to days/weeks)`,
+   opts:["They factored a large number","They solved a classically hard sampling problem (random circuit sampling) in 200 seconds vs estimated 10,000 years classically","They implemented Grover's algorithm","They performed quantum teleportation over 1km"],ans:1,
+   exp:"Google's Sycamore (2019): 53 qubits, ~20 gate layers of random 2-qubit gates, sampled from the resulting distribution in ~200s. IBM/others later improved classical simulation (tensor network methods) to weeks/days, revising the speedup claim."},
+
+  {s:"Quantum Channels",q:"What is a completely positive trace-preserving (CPTP) map?",
+   fig:`  CPTP = quantum channel = physical operation on density matrix
+  
+  Conditions:
+  - Trace preserving: Tr(E(ρ)) = Tr(ρ) = 1
+  - Completely positive: (I⊗E)(ρ) ≥ 0 for all ρ≥0
+  
+  Kraus: E(ρ) = Σₖ KₖρKₖ†, Σₖ Kₖ†Kₖ = I`,
+   opts:["A non-unitary gate","The most general physical operation on a quantum state (density matrix): CPTP maps describe all physically realizable evolutions including noise, measurement, decoherence","Only unitary operations","A measurement process"],ans:1,
+   exp:"CPTP maps (quantum channels) are the most general physical evolutions: E(ρ)=ΣₖKₖρKₖ† with ΣₖKₖ†Kₖ=I (Kraus representation). They include unitaries, measurements, noise, and open-system dynamics. All physical operations on qubits are CPTP maps."},
+
+  {s:"Quantum Advantage",q:"What is quantum random access memory (QRAM) and why is it controversial for quantum speedups?",
+   fig:`  QRAM: query superposition of classical addresses
+  |x⟩|0⟩ → |x⟩|M(x)⟩  for all x simultaneously
+  
+  Problem: requires O(N) hardware, similar overhead to classical
+  Many speedups assuming QRAM may not be practical`,
+   opts:["A quantum RAM chip that stores qubits","A device that allows quantum superposition queries over classical data — but implementing it efficiently may require O(N) quantum resources, undermining promised speedups","A type of quantum error correction","A Qiskit class for classical data"],ans:1,
+   exp:"QRAM queries superpositions: Σxαx|x⟩ → Σxαx|x⟩|M(x)⟩. Many quantum ML speedups assume efficient QRAM. However, building QRAM likely requires O(N) quantum components — comparable to the classical memory it queries, potentially negating speedups."},
+
+  {s:"Advanced Topics",q:"The quantum approximate optimization algorithm (QAOA) at level p=∞ converges to:",
+   fig:`  QAOA_p as p→∞:
+  Alternating e^(-iγC) and e^(-iβB) layers
+  
+  In the limit: exact quantum adiabatic evolution
+  (Quantum Adiabatic Algorithm, QAA)`,
+   opts:["Classical simulated annealing","Quantum adiabatic algorithm (adiabatic quantum computation) — the two are equivalent in the limit","Grover's algorithm","Quantum walk"],ans:1,
+   exp:"QAOA_p converges to the quantum adiabatic algorithm as p→∞ with Δγ,Δβ→0. Farhi showed QAOA is a digitized version of adiabatic quantum computation. This connection helps understand QAOA performance guarantees."},
+
+  {s:"Advanced Topics",q:"What does the quantum PCP (Probabilistically Checkable Proof) conjecture state?",
+   fig:`  Classical PCP theorem (proven): NP = PCP[O(log n), O(1)]
+  
+  Quantum PCP conjecture (open):
+  QMA-hard to approximate ground state energy of local Hamiltonians
+  to constant fraction of spectral gap`,
+   opts:["Quantum computers can verify all proofs","It is QMA-hard to approximate the ground state energy of local Hamiltonians within a constant fraction of the spectral gap — an open problem in quantum complexity","Quantum error correction is impossible","All quantum algorithms require polynomial overhead"],ans:1,
+   exp:"The quantum PCP conjecture: deciding if a local Hamiltonian's ground energy is below α (Yes) or above β (No) for constant (β−α)/n is QMA-hard. If true, it implies quantum algorithms for ground state approximation require exponential resources. Major open problem."},
+
+  {s:"Advanced Algorithms",q:"What is quantum signal processing (QSP)?",
+   fig:`  QSP: applies polynomial transformation to eigenvalues
+  
+  U_SV = (W†·Rz(φ₁)·W·Rz(φ₂))^... 
+  Achieves: f(H) for any degree-d polynomial f
+  with d = O(d) queries to H-oracle`,
+   opts:["A signal filtering technique","A framework that applies any polynomial function to the eigenvalues of a unitary using alternating signal rotations — basis for nearly all optimal quantum algorithms","Quantum Fourier Signal Projection","A noise mitigation method"],ans:1,
+   exp:"QSP (Haah, Low, Chuang): given access to oracle U, applies polynomial transformations to its eigenvalues using alternating products of U and single-qubit rotations. Unifies Grover, QPE, QLSP, quantum simulation. Qubitization extends it to non-unitary operators."},
+
+  {s:"Quantum Information",q:"The quantum relative entropy D(ρ||σ) = Tr(ρ(log ρ − log σ)) satisfies:",
+   fig:`  Klein's inequality: D(ρ||σ) ≥ 0
+  D(ρ||σ) = 0  iff  ρ = σ
+  
+  Data processing inequality:
+  D(E(ρ)||E(σ)) ≤ D(ρ||σ) for CPTP E`,
+   opts:["It can be negative","It is always ≥ 0, equals 0 iff ρ=σ, and satisfies the data processing inequality (monotone under CPTP maps)","It equals the von Neumann entropy","It measures entanglement"],ans:1,
+   exp:"Quantum relative entropy D(ρ||σ)=Tr(ρ log ρ − ρ log σ) ≥ 0 (Klein's inequality). It's a distinguishability measure and satisfies data processing: CPTP maps can only decrease it. Central to quantum information theory and quantum thermodynamics."},
+
+  {s:"Fault Tolerance",q:"What is the threshold theorem in quantum error correction?",
+   fig:`  If physical error rate p < p_threshold:
+  Logical error rate p_L ~ (p/p_threshold)^(2^L)
+  (L = concatenation level)
+  
+  → Fault-tolerant quantum computing is possible!`,
+   opts:["A bound on circuit depth","If physical error rates are below a threshold p_th, logical error rates can be made arbitrarily small by encoding qubits, enabling scalable fault-tolerant quantum computing","A limit on the number of qubits","The maximum gate speed"],ans:1,
+   exp:"The threshold theorem (Aharonov, Ben-Or; Knill, Laflamme, Zurek, 1996-98): if each physical gate has error rate p < p_th (~1% for surface code), then arbitrarily long quantum computations can be performed reliably using concatenated or topological codes."},
+
+  {s:"Quantum Algorithms",q:"The quantum linear systems algorithm (HHL) has what critical requirement for practical speedup?",
+   fig:`  HHL exponential speedup requires:
+  1. Quantum RAM (QRAM) for input
+  2. Efficient state preparation
+  3. The output is quantum state |x⟩
+  
+  Reading out all of x destroys speedup!`,
+   opts:["The matrix A must be 2×2","Input must be loadable efficiently into quantum states (requiring QRAM), and only quantum properties of the solution are useful — classical readout destroys the exponential speedup","A must be symmetric","The system must be 1D"],ans:1,
+   exp:"HHL's exponential speedup has major caveats: (1) Input vector b must be efficiently state-preparable (QRAM needed). (2) Output is quantum state |x⟩ — reading all n classical values takes O(n) measurements, destroying the speedup. Only useful for quantum post-processing."},
+
+  {s:"Advanced QEC",q:"In the surface code, what are logical operators?",
+   fig:`  Surface code (d×d grid):
+  X logical: horizontal string of X gates (across)
+  Z logical: vertical string of Z gates (down)
+  
+  Minimum weight = d (code distance)`,
+   opts:["Measurement operators","X and Z Pauli strings of minimum weight d that commute with all stabilizers but cannot be written as products of stabilizers — they implement logical X and Z on the encoded qubit","Classical control operations","Error syndrome detectors"],ans:1,
+   exp:"Logical operators are minimum-weight Pauli strings that commute with all stabilizers but are not products of stabilizers. In the surface code: X_L is a horizontal X-string, Z_L is a vertical Z-string. Their weight equals the code distance d."},
+
+  {s:"Quantum Advantage",q:"What is the relationship between quantum advantage and classically hard sampling problems?",
+   fig:`  Sampling from deep random circuits → #P-hard classically
+  (unless polynomial hierarchy collapses)
+  
+  IQP, BosonSampling, RCS circuits all believed classically hard
+  → Basis for near-term quantum advantage claims`,
+   opts:["All sampling problems are easy classically","Certain quantum sampling tasks (random circuit sampling, IQP, BosonSampling) are believed classically hard unless the polynomial hierarchy collapses — the basis for current quantum advantage experiments","Quantum sampling is equivalent to classical sampling","Only factoring shows quantum advantage"],ans:1,
+   exp:"Quantum advantage experiments use sampling hardness: if a classical computer could efficiently sample from the same distribution as a deep random quantum circuit, the polynomial hierarchy would collapse (unlikely). This conditional hardness justifies claims from Google, USTC, etc."},
+
+  {s:"Advanced Qiskit",q:"What is Qiskit's Operator class used for?",
+   fig:`  from qiskit.quantum_info import Operator
+  op = Operator(qc)  # Circuit to matrix
+  op.is_unitary()    # Check unitarity
+  Operator.from_label('XZ')  # Pauli string`,
+   opts:["Running circuits","Representing arbitrary matrix operators (unitary or not), converting circuits to matrices, and computing operator properties like eigenvalues and composition","Storing measurement results","Creating noise models"],ans:1,
+   exp:"Qiskit's Operator class represents arbitrary linear operators as matrices. Use Operator(qc) to convert a circuit to its unitary matrix, compose operators, check properties (is_unitary, is_hermitian), compute tensor products, and express Hamiltonians."},
+
+  {s:"Quantum Information",q:"What is quantum discord?",
+   fig:`  Discord D(A|B) = I(A:B) − J(A:B)
+  
+  I(A:B) = quantum mutual information
+  J(A:B) = classical correlations (accessible)
+  
+  Discord ≥ 0, = 0 only for classical-classical states`,
+   opts:["A synonym for entanglement","Quantum-classical mutual information difference: quantum correlations beyond entanglement, present even in some separable mixed states","The von Neumann entropy","Decoherence measure"],ans:1,
+   exp:"Quantum discord D(A|B)=I(A:B)−J(A:B) quantifies quantum correlations beyond entanglement. J(A:B) is the classical mutual information accessible by optimal measurement on B. Discord is non-zero for some separable (non-entangled) states. Related to quantum computational advantages in DQC1."},
+
+  {s:"NISQ Advanced",q:"What is symmetry verification in NISQ error mitigation?",
+   fig:`  Physical system has symmetry operator S: [H,S]=0
+  → All valid states satisfy S|ψ⟩ = +|ψ⟩
+  
+  After noisy computation: discard shots with S=-1
+  → Post-selection on symmetry sector reduces errors`,
+   opts:["A transpilation technique","Post-selecting measurement outcomes that satisfy known physical symmetries of the Hamiltonian (like particle number conservation) to discard error-corrupted shots","A gate set reduction","A qubit routing method"],ans:1,
+   exp:"Symmetry verification: physical Hamiltonians often have symmetries (particle number, parity, etc.). After running, measure symmetry operators and discard shots that violate them — those are error-corrupted. Low overhead but reduces usable shots. Used in quantum chemistry VQE experiments."},
+
+  {s:"Advanced Topics",q:"What is adiabatic quantum computation (AQC)?",
+   fig:`  H(t) = (1-t/T)H_initial + (t/T)H_problem
+  
+  Start: ground state of H_initial (easy to prepare)
+  Evolve slowly (T large): stay in ground state
+  End: ground state of H_problem = solution!
+  
+  Gap condition: T >> ℏ/Δmin²`,
+   opts:["A type of quantum gate","Quantum computing by slowly evolving from an easy Hamiltonian to a hard one — the adiabatic theorem guarantees staying in the ground state if evolution is slow enough relative to the spectral gap","A quantum error correction scheme","A noise model"],ans:1,
+   exp:"AQC encodes optimization problems in H_problem. Start in ground state of H_initial (e.g., H_initial=−ΣXᵢ), evolve slowly: H(t)=(1−s)H_i+sH_p. Adiabatic theorem: if T≫ℏ/Δmin², the system stays in the ground state → encodes the solution."},
+
+  {s:"Advanced Algorithms",q:"What is quantum phase kickback in the context of the phase oracle?",
+   fig:`  Oracle: |x⟩|−⟩ → (−1)^f(x)|x⟩|−⟩
+  
+  Ancilla stays |−⟩, phase appears on |x⟩
+  
+  Used in: Deutsch-Jozsa, Grover, BV, Simon`,
+   opts:["A gate optimization","When a quantum oracle controlled on |x⟩ acts on an ancilla eigenstate |−⟩, the eigenvalue (−1)^f(x) is 'kicked back' as a phase onto the control register","A type of measurement","A noise source"],ans:1,
+   exp:"Phase kickback: if Uf|x⟩|y⟩=|x⟩|y⊕f(x)⟩, then acting on |x⟩|−⟩ gives (−1)^f(x)|x⟩|−⟩. The phase encodes f(x) in the control register while the ancilla is unchanged. This converts a bit oracle into a phase oracle and is the key trick in almost all quantum algorithms."},
+];
+
+// ════════════════════════════════════════════════════════════
+// QUIZ STATE
+// ════════════════════════════════════════════════════════════
+let currentLevel = null;
+let currentQuestions = [];
+let userAnswers = [];
+let timerInterval = null;
+let secondsElapsed = 0;
+let totalSeconds = 0;
+let submitted = false;
+let attemptCount = 0;
+
+const LEVEL_CONFIG = {
+  easy:     { questions: EASY,     time: 70*60, color: 'var(--easy)',     label: 'EASY' },
+  moderate: { questions: MODERATE, time: 38*60, color: 'var(--moderate)', label: 'MODERATE' },
+  hard:     { questions: HARD,     time: 55*60, color: 'var(--hard)',      label: 'HARD' },
+};
+
+function startQuiz(level) {
+  currentLevel = level;
+  const cfg = LEVEL_CONFIG[level];
+  currentQuestions = cfg.questions;
+  userAnswers = new Array(currentQuestions.length).fill(null);
+  submitted = false;
+  secondsElapsed = 0;
+  totalSeconds = cfg.time;
+
+  // Set CSS color variable
+  document.documentElement.style.setProperty('--level-color', cfg.color);
+
+  document.getElementById('home-page').style.display = 'none';
+  document.getElementById('quiz-page').style.display = 'block';
+  document.getElementById('review-page').style.display = 'none';
+  document.getElementById('score-banner').style.display = 'none';
+  document.getElementById('btn-submit').disabled = false;
+
+  document.getElementById('level-badge').textContent = cfg.label + ' · ' + currentQuestions.length + 'Q';
+
+  buildQuestions();
+  startTimer();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  const keys = ['A','B','C','D'];
+  let html = '';
+  let currentSection = '';
+
+  currentQuestions.forEach((q, i) => {
+    if (q.s !== currentSection) {
+      currentSection = q.s;
+      html += `<div class="sec-div">${q.s}</div>`;
+    }
+    html += `<div class="q-card" id="qcard-${i}">
+      <div class="q-num">Q${i+1} / ${currentQuestions.length}</div>
+      <div class="q-text">${q.q}</div>`;
+    if (q.fig) {
+      html += `<div class="q-figure">${escHtml(q.fig)}</div>`;
+    }
+    html += `<div class="options">`;
+    q.opts.forEach((opt, j) => {
+      html += `<label class="opt-label" id="opt-${i}-${j}" onclick="selectAns(${i},${j})">
+        <input type="radio" name="q${i}" value="${j}">
+        <span class="opt-key">${keys[j]}</span>
+        <span>${opt}</span>
+      </label>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function selectAns(qi, oi) {
+  if (submitted) return;
+  userAnswers[qi] = oi;
+  const keys = ['A','B','C','D'];
+  currentQuestions[qi].opts.forEach((_, j) => {
+    document.getElementById(`opt-${qi}-${j}`).classList.toggle('sel', j===oi);
+  });
+  document.getElementById(`qcard-${qi}`).classList.add('answered');
+  const answered = userAnswers.filter(a=>a!==null).length;
+  document.getElementById('prog-label').textContent = `${answered} / ${currentQuestions.length} answered`;
+  document.getElementById('prog-fill').style.width = (answered/currentQuestions.length*100)+'%';
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  let remaining = totalSeconds;
+  const el = document.getElementById('timer-display');
+  el.textContent = fmtTime(remaining);
+  el.className = '';
+  timerInterval = setInterval(() => {
+    remaining--;
+    secondsElapsed++;
+    el.textContent = fmtTime(remaining);
+    if (remaining <= 300 && remaining > 60) el.className = 'warn';
+    if (remaining <= 60) el.className = 'danger';
+    if (remaining <= 0) { clearInterval(timerInterval); submitQuiz(); }
+  }, 1000);
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  let correct = 0;
+  userAnswers.forEach((a,i) => { if (a===currentQuestions[i].ans) correct++; });
+  const total = currentQuestions.length;
+  const pct = Math.round(correct/total*100);
+  const cfg = LEVEL_CONFIG[currentLevel];
+
+  // Score color
+  let vclass = pct>=70 ? 'pass' : pct>=50 ? 'med' : 'fail';
+
+  document.getElementById('score-grid').innerHTML = `
+    <div class="score-stat"><span class="v ${vclass}">${pct}%</span><span class="l">Score</span></div>
+    <div class="score-stat"><span class="v" style="color:var(--easy)">${correct}</span><span class="l">Correct</span></div>
+    <div class="score-stat"><span class="v" style="color:var(--hard)">${total-correct}</span><span class="l">Wrong</span></div>
+    <div class="score-stat"><span class="v" style="color:var(--gold)">${fmtTime(secondsElapsed)}</span><span class="l">Duration</span></div>
+  `;
+  document.getElementById('score-banner').style.display = 'block';
+  document.getElementById('btn-submit').disabled = true;
+  document.querySelectorAll('.opt-label').forEach(el=>el.style.pointerEvents='none');
+
+  // Save to history
+  saveAttempt(pct, correct, total);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function saveAttempt(pct, correct, total) {
+  const history = JSON.parse(localStorage.getItem('qc_history')||'[]');
+  attemptCount = history.length + 1;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const timeStr = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  history.push({
+    attempt: attemptCount,
+    level: currentLevel.toUpperCase(),
+    score: pct,
+    correct: correct,
+    total: total,
+    duration: fmtTime(secondsElapsed),
+    date: dateStr,
+    time: timeStr
+  });
+  localStorage.setItem('qc_history', JSON.stringify(history));
+}
+
+function showReview() {
+  document.getElementById('quiz-page').style.display = 'none';
+  document.getElementById('review-page').style.display = 'block';
+
+  const keys = ['A','B','C','D'];
+  let html = '';
+  let currentSection = '';
+
+  currentQuestions.forEach((q, i) => {
+    if (q.s !== currentSection) {
+      currentSection = q.s;
+      html += `<div class="sec-div">${q.s}</div>`;
+    }
+    const ua = userAnswers[i];
+    const isCorrect = ua === q.ans;
+    const isUnanswered = ua === null;
+    const cardClass = isUnanswered ? 'u' : (isCorrect ? 'c' : 'w');
+    const badge = isUnanswered
+      ? '<span class="rbadge u">UNANSWERED</span>'
+      : (isCorrect ? '<span class="rbadge c">✓ CORRECT</span>' : '<span class="rbadge w">✗ WRONG</span>');
+
+    html += `<div class="rev-card ${cardClass}">
+      <div class="rev-meta">${badge}<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">Q${i+1}</span></div>
+      <div class="rev-q">${q.q}</div>`;
+    if (q.fig) html += `<div class="rev-figure">${escHtml(q.fig)}</div>`;
+    if (!isUnanswered && !isCorrect) {
+      html += `<div class="rev-ans"><span class="rl">Your answer: </span><span class="rv r">${keys[ua]}. ${q.opts[ua]}</span></div>`;
+    }
+    html += `<div class="rev-ans"><span class="rl">Correct answer: </span><span class="rv g">${keys[q.ans]}. ${q.opts[q.ans]}</span></div>`;
+    html += `<div class="rev-exp"><strong>Explanation:</strong> ${q.exp}</div>`;
+    html += `</div>`;
+  });
+
+  document.getElementById('review-content').innerHTML = html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function hideReview() {
+  document.getElementById('quiz-page').style.display = 'block';
+  document.getElementById('review-page').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  document.getElementById('quiz-page').style.display = 'none';
+  document.getElementById('review-page').style.display = 'none';
+  document.getElementById('home-page').style.display = 'block';
+  renderHistory();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('qc_history')||'[]');
+  const container = document.getElementById('history-container');
+  if (!history.length) {
+    container.innerHTML = '<div class="no-history">No attempts yet. Start a quiz to track your progress!</div>';
+    return;
+  }
+  let rows = [...history].reverse().slice(0,20).map((h,i) => {
+    const cl = h.level.toLowerCase();
+    const pctClass = h.score>=70?'badge-easy':h.score>=50?'badge-moderate':'badge-hard';
+    return `<tr>
+      <td style="color:var(--muted)">#${h.attempt}</td>
+      <td class="badge-${cl}">${h.level}</td>
+      <td class="${pctClass}" style="font-weight:700">${h.score}%</td>
+      <td>${h.correct}/${h.total}</td>
+      <td style="color:var(--gold)">${h.duration}</td>
+      <td style="color:var(--muted)">${h.date}</td>
+      <td style="color:var(--muted)">${h.time}</td>
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `<table class="history-table">
+    <thead><tr>
+      <th>#</th><th>Level</th><th>Score</th><th>Correct</th><th>Duration</th><th>Date</th><th>Time</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
